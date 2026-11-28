@@ -240,6 +240,14 @@ const FLProgRmiiTransport &FLProgNetworkInterface::rmiiTransportRef() const
 
 #include <SPI.h>
 
+// AVR 1.8.x can put this archive before later Modbus translation units. Keep
+// the legacy TCP client archive member reachable when the network interface
+// member is selected by an earlier sketch reference. LTO removes this empty
+// anchor call after the archive member has been extracted.
+#if defined(ARDUINO_ARCH_AVR) && !FLPROG_NETWORK_AVR_LITE
+void flprogNetworkLegacyTcpClientLinkAnchor();
+#endif
+
 FLProgNetworkInterface *FLProgNetworkInterface::_legacyInterfaceList[FLPROG_NETWORK_MAX_DEVICES] = {nullptr};
 uint8_t FLProgNetworkInterface::_legacyInterfaceCount = 0;
 
@@ -298,6 +306,9 @@ FLProgNetworkInterface::~FLProgNetworkInterface()
 
 void FLProgNetworkInterface::registerLegacyInterface()
 {
+#if defined(ARDUINO_ARCH_AVR) && !FLPROG_NETWORK_AVR_LITE
+    flprogNetworkLegacyTcpClientLinkAnchor();
+#endif
     for (uint8_t i = 0; i < _legacyInterfaceCount; ++i)
     {
         if (_legacyInterfaceList[i] == this) return;

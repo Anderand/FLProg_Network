@@ -358,8 +358,8 @@
     },
     {
       "path": "src/avr/flprogAvrWiznetLite.h",
-      "bytes": 11006,
-      "sha256": "0a65d4ae9d169062cce931b690062fd9c03bbc62385dd8b6ff49489dd57c14f4"
+      "bytes": 11007,
+      "sha256": "aa45ff11ab6182aeea1b2a3be2f489d429e959d5636d3713c75f5066d316e8f1"
     },
     {
       "path": "src/bridge/FLProgBridgeProtocol.h",
@@ -378,8 +378,8 @@
     },
     {
       "path": "src/device/flprogNetworkDeviceRegistry.cpp",
-      "bytes": 8199,
-      "sha256": "91dc24efd28c0a3d723fe2cd4ba54dc092719a34ec640f690c711bbc0e4629f8"
+      "bytes": 8461,
+      "sha256": "4b3f88fc2fbd7599d168bfc46781fbe7ab84ddde6d3e5790be44eafbb96165ee"
     },
     {
       "path": "src/device/flprogNetworkDeviceRegistry.h",
@@ -403,8 +403,8 @@
     },
     {
       "path": "src/flprogNetwork.cpp",
-      "bytes": 95047,
-      "sha256": "f32fb31ef13069a6bc83600be3afceee9c76c8d423a4c01794e66832a1856c87"
+      "bytes": 99039,
+      "sha256": "050bed1226983a5a7cca074212b5cbe700ed393a8d0469b2cb39ad7451c004f3"
     },
     {
       "path": "src/flprogNetwork.h",
@@ -458,8 +458,8 @@
     },
     {
       "path": "src/hardware/flprogRmiiEthernet.cpp",
-      "bytes": 15628,
-      "sha256": "eb3565f948428abc087a04872460f2969fe94ca614100862a6301420e2b734bf"
+      "bytes": 16243,
+      "sha256": "fa5fd8ed33139f3057a7696b62fd50b94750a64fa61aea9bca0edf04edf01457"
     },
     {
       "path": "src/hardware/flprogRmiiEthernet.h",
@@ -468,8 +468,8 @@
     },
     {
       "path": "src/hardware/flprogSpiArbiter.cpp",
-      "bytes": 4176,
-      "sha256": "f35d776a820c63c1f708b3d8ba3b650460ac70d7d736e49fbb9301edd1275b5e"
+      "bytes": 4315,
+      "sha256": "b17501809ec6aead683810f440004ef2903ce068f0e11005902ade84e41812c4"
     },
     {
       "path": "src/hardware/flprogSpiArbiter.h",
@@ -478,8 +478,8 @@
     },
     {
       "path": "src/hardware/flprogSpiBackend.cpp",
-      "bytes": 9590,
-      "sha256": "c7b927d5a7dcfe92526d03271db50c6bf1e30bde773f9b0bfa837aee1a240c37"
+      "bytes": 9967,
+      "sha256": "dfd07f23e7ac503a859b8693c024337c2137acb5d806d7ab699d55807854ad77"
     },
     {
       "path": "src/hardware/flprogSpiBackend.h",
@@ -488,8 +488,8 @@
     },
     {
       "path": "src/hardware/flprogWiznetHardware.cpp",
-      "bytes": 45684,
-      "sha256": "bb91c8a4f7f3a9eecb233d18783298744789bc4cc6c0492ab6dd75006434c307"
+      "bytes": 47432,
+      "sha256": "14ab1211605f2ec947bca7b4c19e523bac61492708403aaf33253d70299ba3e4"
     },
     {
       "path": "src/hardware/flprogWiznetHardware.h",
@@ -498,8 +498,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkArpProbe.cpp",
-      "bytes": 19005,
-      "sha256": "1ed74d40e860314b9a51cc74a0a7239d101d895b24190d6fe78b299e754c4af1"
+      "bytes": 19685,
+      "sha256": "737956de4edcb2d3258c275c9866edb33b70d19c19c04340fbbb9b8e89fe1b9f"
     },
     {
       "path": "src/protocol/flprogNetworkArpProbe.h",
@@ -508,8 +508,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkDhcp.cpp",
-      "bytes": 38370,
-      "sha256": "45bb725d670817c3a547bf930301237652fcb18419c305f938f05b93877687eb"
+      "bytes": 39928,
+      "sha256": "08d270c2190fd20071f2f982f66efe5546201e66fcc0975096f2f927fd9f1310"
     },
     {
       "path": "src/protocol/flprogNetworkDhcp.h",
@@ -518,8 +518,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkDns.cpp",
-      "bytes": 26510,
-      "sha256": "f31ab51cf366aa556c848494eda42286dfaf1d02762cd7beadb45296a0f373e6"
+      "bytes": 27699,
+      "sha256": "677966528c27cb8e5b5e2d4899642bda2ab2e176e8032db895ac4f62b8504ed6"
     },
     {
       "path": "src/protocol/flprogNetworkDns.h",
@@ -528,8 +528,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkMacRaw.cpp",
-      "bytes": 15129,
-      "sha256": "8a1bf17664664a45f1934a3b21b5a7fbfde63649a9712e348c41d18b8119fc69"
+      "bytes": 15701,
+      "sha256": "e624a02eb8d9df80a90aca697f5bb29862e0522b79c48018e0f4df80cd06821a"
     },
     {
       "path": "src/protocol/flprogNetworkMacRaw.h",
@@ -538,8 +538,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkTcpClient.cpp",
-      "bytes": 41973,
-      "sha256": "433d4b4d8138f1b01e472b608c293e4a091a2e1b32c7a36f30898d9e0da1eb7f"
+      "bytes": 43563,
+      "sha256": "64df7498fba4cfd1433d91911e5150156f69d40c9702e6bdeef44eb5faa41162"
     },
     {
       "path": "src/protocol/flprogNetworkTcpClient.h",
@@ -548,8 +548,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkTcpServer.cpp",
-      "bytes": 49919,
-      "sha256": "3a15d01044a59c7e46930552ff7711b3b3bdf9bc85e9910e5248d358f7e3e0be"
+      "bytes": 51867,
+      "sha256": "eae2308d834395a25c826c73ef6b3d1cb5e9f8fafae93a296b42597a3e591319"
     },
     {
       "path": "src/protocol/flprogNetworkTcpServer.h",
@@ -558,8 +558,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkUdp.cpp",
-      "bytes": 47829,
-      "sha256": "66421ab5f3f11e99d77c8f0c3cdfc92adc6f98a1c510e3850b15142017bfc76e"
+      "bytes": 50220,
+      "sha256": "1fe3356527cbf4bcc505f8ef7b3509428c138fb74398e83ed178bbcd2cb331ac"
     },
     {
       "path": "src/protocol/flprogNetworkUdp.h",
@@ -568,8 +568,8 @@
     },
     {
       "path": "src/protocol/flprogStm32TcpBackend.cpp",
-      "bytes": 15455,
-      "sha256": "2b32f3715879ad6848b52f463e5f45a4abde549e84650b80abfdcc495b555521"
+      "bytes": 16089,
+      "sha256": "8c2d5079e9e12c9ba7a5f17a3290f6a7c74c639e460b1ffdb4a713b0304d8437"
     },
     {
       "path": "src/protocol/flprogStm32TcpBackend.h",
@@ -578,13 +578,13 @@
     },
     {
       "path": "src/protocol/flprogStm32UdpBackend.cpp",
-      "bytes": 4656,
-      "sha256": "1944b55c75cb386118d7e53196fb49fb3411efe093303bfeec4b4b399ee54495"
+      "bytes": 4830,
+      "sha256": "188c8eeca460907282f8a78f1d0941c59cb9994d50fd58aeacce85cbc94e1ba0"
     },
     {
       "path": "src/service/flprogNetworkHttpClient.cpp",
-      "bytes": 29368,
-      "sha256": "408aa7be2ecb442b8bb91ba1b565da650142e8e68eee3e82efcab7459a1b1598"
+      "bytes": 30423,
+      "sha256": "672a92e88eb2b378e44d4868e5b83759a83b1a01e84d9408eb8102414943773f"
     },
     {
       "path": "src/service/flprogNetworkHttpClient.h",
@@ -593,8 +593,8 @@
     },
     {
       "path": "src/service/flprogNetworkHttpServer.cpp",
-      "bytes": 66861,
-      "sha256": "4f549ccc5b7d56d063d6e34631f182c417cae136af64335c5801ed4d804cff91"
+      "bytes": 68819,
+      "sha256": "840fc9ab40d9ba0692184aa3f3d0c5e200d422387335a48ebce63d00fc481591"
     },
     {
       "path": "src/service/flprogNetworkHttpServer.h",
@@ -603,8 +603,8 @@
     },
     {
       "path": "src/service/flprogNetworkMqttBlockBridge.cpp",
-      "bytes": 802,
-      "sha256": "e1fc6b584546dea14dca5f799f2afc48ec586593518f4f603618aa5cb74dda90"
+      "bytes": 829,
+      "sha256": "efc6874a80b4b627a1ee079138c7d1d41b36c0b40608f844424762aa077fbae4"
     },
     {
       "path": "src/service/flprogNetworkMqttBlockBridge.h",
@@ -613,8 +613,8 @@
     },
     {
       "path": "src/service/flprogNetworkMqttClient.cpp",
-      "bytes": 36349,
-      "sha256": "d1236d58a69c757894d8129d65d44629021db7789ce48d4fbe03240b61866522"
+      "bytes": 37555,
+      "sha256": "56638ff83eea537bba52c35ae69d8b131edec420667d98c905a7e7069e41fab1"
     },
     {
       "path": "src/service/flprogNetworkMqttClient.h",
@@ -623,8 +623,8 @@
     },
     {
       "path": "src/service/flprogNetworkNtp.cpp",
-      "bytes": 18889,
-      "sha256": "d798680a42cc71f8bc8f932ebdbe60be94ff72dbb519e3618d86eb13107fc4ec"
+      "bytes": 19743,
+      "sha256": "51b1c7ca3984d3a2b10267516917eebfad095094ad43859b2fbce390ead623ab"
     },
     {
       "path": "src/service/flprogNetworkNtp.h",
@@ -633,8 +633,8 @@
     },
     {
       "path": "src/service/flprogNetworkOta.cpp",
-      "bytes": 12828,
-      "sha256": "ff2185e5fa8121bc28ee7571eebb21411db0b10c6e516f07208199e42d309abc"
+      "bytes": 13301,
+      "sha256": "44063640a174f38daf55138e45afb9b511643728718cfc9f5996a6c4d86ff720"
     },
     {
       "path": "src/service/flprogNetworkOta.h",
@@ -648,8 +648,8 @@
     },
     {
       "path": "src/service/flprogNetworkOtaStm32Wiznet.cpp",
-      "bytes": 22150,
-      "sha256": "e41f8c1e2f81ced35ab62941107b532ae355afd310159882f24a3171d5ab2c60"
+      "bytes": 22802,
+      "sha256": "74e8e7c74c0b50a76b13ef944acc954817b239f7e4554578b18f82e8d87108a3"
     },
     {
       "path": "src/service/flprogNetworkOtaStm32Wiznet.h",
@@ -658,8 +658,8 @@
     },
     {
       "path": "src/service/flprogNetworkOtaWiznet.cpp",
-      "bytes": 12876,
-      "sha256": "ed681b9972bfa958f431097c5286c25373e4b3ff2d4c9f8dd3701e669825c9b7"
+      "bytes": 13332,
+      "sha256": "1cf0ae8add68a640f835137695b646e0ca2d2829eceeb92a209206784c954e96"
     },
     {
       "path": "src/service/flprogNetworkOtaWiznet.h",
@@ -668,8 +668,8 @@
     },
     {
       "path": "src/service/flprogNetworkService.cpp",
-      "bytes": 2418,
-      "sha256": "5047898424add8650e5f0037e219cbd139d7c31e6985b61c57049bb6766685e5"
+      "bytes": 2478,
+      "sha256": "ca5fa557f21d0e4feb79c8b2176d9bd27543b2b9e674154d1b9939d8a4919fd4"
     },
     {
       "path": "src/service/flprogNetworkService.h",
@@ -688,8 +688,8 @@
     },
     {
       "path": "src/socket/flprogNetworkSocket.cpp",
-      "bytes": 30891,
-      "sha256": "979b43818ca3ae1813a83299ab3caed6f4781eb03aed5ddb16089a8bdfe7ceec"
+      "bytes": 32148,
+      "sha256": "b0b02c4f5ea5b8216d240b433ef56394c924e8c53cd3b980f62150bf6889d3d1"
     },
     {
       "path": "src/socket/flprogNetworkSocket.h",
@@ -698,8 +698,8 @@
     },
     {
       "path": "src/socket/flprogSocketBackends.cpp",
-      "bytes": 28835,
-      "sha256": "d4a816a91aa8fb7fe83b696180e7e365df98629263eece6316537274d908146f"
+      "bytes": 30090,
+      "sha256": "f8fb5e0e8d42f52025b8b07f4368fc6186e75fe3283cb97eb14cba16cae01be3"
     },
     {
       "path": "src/socket/flprogSocketBackends.h",
@@ -708,8 +708,8 @@
     },
     {
       "path": "src/tcp/flprogEthernetClient.cpp",
-      "bytes": 9748,
-      "sha256": "de0883ac443af9aa0ff3f39826377fab92bea9acc9532fa4b5af28a5089c4bb7"
+      "bytes": 10179,
+      "sha256": "f57623aaec9c6b77c351cc1d084c9eef952932fe01ba86c96ff78f2ed1f0347e"
     },
     {
       "path": "src/tcp/flprogEthernetClient.h",
@@ -718,8 +718,8 @@
     },
     {
       "path": "src/tcp/flprogEthernetServer.cpp",
-      "bytes": 8552,
-      "sha256": "d1ebf7a9325afee27074ca23e913a6bf4a338f54c24dfe5296284bcaf7f56fd7"
+      "bytes": 8864,
+      "sha256": "7179f57c1cc70f591bea3d1af2920837a6bbae33d76b1f9785166772372281e4"
     },
     {
       "path": "src/tcp/flprogEthernetServer.h",
@@ -733,8 +733,8 @@
     },
     {
       "path": "src/transport/flprogNetworkTransport.cpp",
-      "bytes": 22291,
-      "sha256": "4dbf323e717978905894e65599aeb0734926e2d356b8d60d40e450212a6434ae"
+      "bytes": 23197,
+      "sha256": "ed7470a9fe860c88d95c09f015447db8d36902cf36a0d89088fa8463b12a45c0"
     },
     {
       "path": "src/transport/flprogNetworkTransport.h",
@@ -743,8 +743,8 @@
     },
     {
       "path": "src/udp/flprogDns.cpp",
-      "bytes": 11688,
-      "sha256": "bbfa70d0dd002558ed5897f39768e5c53555fae12453756567f0a2ea7c5b4050"
+      "bytes": 12062,
+      "sha256": "740bc4ce9388820eb1864f3d32ac919150da1d8f1ca97641267e956e3085cf30"
     },
     {
       "path": "src/udp/flprogDns.h",
@@ -753,8 +753,8 @@
     },
     {
       "path": "src/udp/flprogUdp.cpp",
-      "bytes": 8784,
-      "sha256": "cbca7d9702f21c2aa52e40f8b970bf49f2f58fd1f11e6414ee4a711ef7db1eee"
+      "bytes": 9078,
+      "sha256": "e4eda457526e341186d891f508e8c2b665d59c70ac1c917ffd8596b125529374"
     },
     {
       "path": "src/udp/flprogUdp.h",
@@ -763,38 +763,38 @@
     },
     {
       "path": "tests/avr_lite/GeneratedTemplateSmoke/GeneratedTemplateSmoke.ino",
-      "bytes": 333,
-      "sha256": "99d5b53ad51f987c2a64c6b5e418f3c9ab857a1ed3fa5d844cc530a7567ee275"
+      "bytes": 334,
+      "sha256": "8f756bb09a6c7356007be98676485c50fe5de1d2ca9feb998738b999fbbcafa5"
     },
     {
       "path": "tests/avr_lite/README.md",
-      "bytes": 1931,
-      "sha256": "25b6e842da943fa716afe1cc47184064ab4d406a016ffd83872f500cde45efb1"
+      "bytes": 1933,
+      "sha256": "9aa542983f039dc620cf00122afd3bb87f118f36bbbd549af4d0fcaeccd8140b"
     },
     {
       "path": "tests/avr_lite/StaticSocketSmoke/StaticSocketSmoke.ino",
-      "bytes": 923,
-      "sha256": "23ef5791e8279b09825dd3d4eb0e5aa2c7a6f6a05bf343d16c727653e37b2e40"
+      "bytes": 924,
+      "sha256": "015ddc0e2bd96ca1d98821095514046f954342af14bda5d34f01142758c9160a"
     },
     {
       "path": "tests/avr_lite/build_acceptance.ps1",
-      "bytes": 1333,
-      "sha256": "ae325fd1058d8a0a92a2c96fe1f22965f1df6d5a88f6898ddc01581298135d4b"
+      "bytes": 1334,
+      "sha256": "2725f15b4a5e0f3333a414ad76e2dbef839c75ea616e1e56b0736f63631fd9df"
     },
     {
       "path": "tests/avr_lite/fake/include/Arduino.h",
-      "bytes": 594,
-      "sha256": "6695652d48536307553a498706c3f4a39a0f9d0a160d7d9999c27cf181e83a44"
+      "bytes": 595,
+      "sha256": "f4e0c46b2ba6682ce11c548ae49c5b2ad639a3d584fb7513b0cbea224a7c990c"
     },
     {
       "path": "tests/avr_lite/fake/include/Ethernet.h",
-      "bytes": 1485,
-      "sha256": "e4eb88bb2d61fd3b050d7d2c19ea5daeec4a5776bd6b2071408be35b555b980c"
+      "bytes": 1488,
+      "sha256": "121ea4084184c65347cc00ddc6ebe1962f54125a5f0719e97d9a028b0937df8f"
     },
     {
       "path": "tests/avr_lite/fake/src/avr_lite_fake_test.cpp",
-      "bytes": 3218,
-      "sha256": "3830f3610b92c4294cf084ef55077e072bb0190b60acdfa54df59765be05641e"
+      "bytes": 3223,
+      "sha256": "bcc19f6372be94ecfa33a89d6fcedc0866871dd09afa3224cf67ee23d430cee4"
     },
     {
       "path": "tests/check_esp8266_wiznet_ota_header.py",
@@ -813,8 +813,8 @@
     },
     {
       "path": "tests/check_rmii_wifi_only_profile.py",
-      "bytes": 1895,
-      "sha256": "5eb7870fd84c977857786b2198d4fbe156391ff2dc92f6742f84ab2e0a0e16ad"
+      "bytes": 1937,
+      "sha256": "35f9a45899b1995c2b11586e53b31a91deeb9ce9ec7dd37efde2dc3db76075a2"
     },
     {
       "path": "tests/check_rthw_spi.py",
@@ -828,13 +828,38 @@
     },
     {
       "path": "tests/check_typed_registry.py",
-      "bytes": 6770,
-      "sha256": "598bcacfe9c282149c3a87b561eac8adf42f8a1cc6fa8b5ad59cc398ed8e33f7"
+      "bytes": 6906,
+      "sha256": "511c8b4b858b46bf761feb123363a4f421ae75f7e68c165f4d709b5d5a8d10a1"
+    },
+    {
+      "path": "tests/compile/MegaWiznetModbus/MegaWiznetModbus.ino",
+      "bytes": 491,
+      "sha256": "7f090892a2f1c781126550ab66fd2748ac50a02923c850de5871fcf805fa1ff1"
     },
     {
       "path": "tests/compile/NetworkCompile/NetworkCompile.ino",
       "bytes": 1030,
       "sha256": "731b7ad0d15a8a071d2fc9a88d7cb2c8c802838ed2259252ccd8908178a94b84"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/README_RU.md",
+      "bytes": 6910,
+      "sha256": "9c71ddc963f4500482752084712137d3759d85af369afeb1d683b531a6d690a2"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/flprog_network_build_profile.py",
+      "bytes": 21331,
+      "sha256": "dd055006af6b42f221f6c73cb0eb2412bacb4f8d31748b3d5bb84b87621967a7"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/install_hook.py",
+      "bytes": 6365,
+      "sha256": "f348b21a0b724439cfd196ca73c7253048fbbed1c1993c3a935f8f0a90656c14"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/tests/test_profile_hook.py",
+      "bytes": 18293,
+      "sha256": "09a769d4a2b7e553829d1a85ae6a07476d3124db8256fe5e229da523c82e7a8b"
     },
     {
       "path": "user_blocks/MQTT_User_Blocks_v0_1/FLProg_Network_MQTT_Core.ubi",

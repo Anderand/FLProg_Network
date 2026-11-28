@@ -21,6 +21,10 @@
  */
 #include "flprogEthernetClient.h"
 
+#if defined(ARDUINO_ARCH_AVR) && !FLPROG_NETWORK_AVR_LITE
+void flprogNetworkLegacyTcpClientLinkAnchor() {}
+#endif
+
 void FLProgEthernetClient::init(FLProgAbstractTcpInterface *sourse)
 {
     if (_isInit || sourse == nullptr)
