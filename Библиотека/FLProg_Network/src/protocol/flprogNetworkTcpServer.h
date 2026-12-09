@@ -117,14 +117,17 @@ public:
     size_t write(uint8_t value);
     size_t write(const uint8_t *buffer, size_t length);
 
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     FLProgWiznetSocketBackend &wiznetBackend() { return _wiznetBackend; }
     const FLProgWiznetSocketBackend &wiznetBackend() const { return _wiznetBackend; }
+#endif
     FLProgPosixTcpClientBackend &posixBackend() { return _posixBackend; }
     const FLProgPosixTcpClientBackend &posixBackend() const { return _posixBackend; }
 
 private:
     friend class FLProgNetworkTcpServer;
 
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     bool startWiznetListener(
         FLProgNetworkInterface &network,
         uint16_t port,
@@ -132,6 +135,7 @@ private:
         bool noDelay,
         bool keepAlive,
         uint32_t keepAliveIntervalMs);
+#endif
 
     bool adoptPosix(
         FLProgNetworkInterface &network,
@@ -183,7 +187,9 @@ private:
 
     static uint8_t fixedRouteForTransport(uint8_t transportId);
 
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     FLProgWiznetSocketBackend _wiznetBackend;
+#endif
     FLProgPosixTcpClientBackend _posixBackend;
 #if FLPROG_NETWORK_HAS_STM32_ETHERNET
     FLProgStm32TcpClientBackend _stm32Backend;
@@ -400,7 +406,9 @@ private:
     void bindTransportIfNeeded();
     void handleTransportLoss();
     void ensureListener();
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     void ensureWiznetListener();
+#endif
     void ensurePosixListener();
     void acceptPosixClients();
 #if FLPROG_NETWORK_HAS_STM32_ETHERNET

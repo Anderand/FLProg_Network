@@ -74,6 +74,13 @@
   #endif
 #endif
 
+// PRIVATE DNS keeps a client-specific cache and route. Its resolver is created
+// on first use and retained for the client's lifetime; set to 0 to omit PRIVATE
+// DNS support and use the shared resolver instead.
+#ifndef FLPROG_NETWORK_COMPILE_PRIVATE_DNS
+  #define FLPROG_NETWORK_COMPILE_PRIVATE_DNS 1
+#endif
+
 // Optional ESP32 internal-MAC/RMII backend gate. Keep the historical default;
 // external SPI Ethernet and the Arduino-Pico Wi-Fi backends are independent.
 #ifndef FLPROG_NETWORK_COMPILE_RMII

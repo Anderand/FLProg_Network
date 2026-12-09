@@ -81,6 +81,7 @@ uint8_t FLProgNetworkTcpServerClient::fixedRouteForTransport(uint8_t transportId
     return FLPROG_NETWORK_ROUTE_DEFAULT;
 }
 
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
 bool FLProgNetworkTcpServerClient::startWiznetListener(
     FLProgNetworkInterface &network,
     uint16_t portValue,
@@ -125,6 +126,7 @@ bool FLProgNetworkTcpServerClient::startWiznetListener(
     requestOpen();
     return true;
 }
+#endif
 
 bool FLProgNetworkTcpServerClient::adoptPosix(
     FLProgNetworkInterface &network,
@@ -384,7 +386,9 @@ void FLProgNetworkTcpServerClient::releaseSlot()
 #endif
     }
 
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     _wiznetBackend.setServerMode(false);
+#endif
     _slotId = 0xFF;
     _transportId = FLPROG_TRANSPORT_NONE;
     _used = false;
@@ -458,7 +462,9 @@ bool FLProgPosixTcpServerListener::begin(
 
 #if (defined(ESP8266) && FLPROG_NETWORK_COMPILE_WIFI) || FLPROG_NETWORK_HAS_RP_WIFI_TCP
 #if FLPROG_NETWORK_HAS_RP_WIFI_TCP
-    if (transportIdValue != FLPROG_TRANSPORT_WIFI)
+    if (
+        transportIdValue != FLPROG_TRANSPORT_WIFI &&
+        transportIdValue != FLPROG_TRANSPORT_WIFI_AP)
 #else
     if (
         transportIdValue != FLPROG_TRANSPORT_WIFI &&
@@ -939,6 +945,7 @@ void FLProgNetworkTcpServer::setKeepAlive(
 bool FLProgNetworkTcpServer::listening() const
 {
     if (_clients == nullptr) return false;
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     if (_boundTransportId == FLPROG_TRANSPORT_WIZNET)
     {
         const int index = findWiznetListenerSlot();
@@ -948,6 +955,7 @@ bool FLProgNetworkTcpServer::listening() const
         }
         return _clients[index].wiznetBackend().listening();
     }
+#endif
 
 #if FLPROG_NETWORK_HAS_STM32_ETHERNET
     if (_boundTransportId == FLPROG_TRANSPORT_RMII)
@@ -983,6 +991,9 @@ uint8_t FLProgNetworkTcpServer::clientCount() const
 
 uint8_t FLProgNetworkTcpServer::wiznetSocketStatus() const
 {
+#if FLPROG_NETWORK_PROFILE_WIFI_ONLY
+    return FLPROG_WIZNET_SOCK_CLOSED;
+#else
     if (_clients == nullptr) return FLPROG_WIZNET_SOCK_CLOSED;
     for (uint8_t i = 0; i < _maxClients; ++i)
     {
@@ -993,10 +1004,14 @@ uint8_t FLProgNetworkTcpServer::wiznetSocketStatus() const
         }
     }
     return FLPROG_WIZNET_SOCK_CLOSED;
+#endif
 }
 
 bool FLProgNetworkTcpServer::wiznetSendPending() const
 {
+#if FLPROG_NETWORK_PROFILE_WIFI_ONLY
+    return false;
+#else
     if (_clients == nullptr) return false;
     for (uint8_t i = 0; i < _maxClients; ++i)
     {
@@ -1007,6 +1022,7 @@ bool FLProgNetworkTcpServer::wiznetSendPending() const
         }
     }
     return false;
+#endif
 }
 
 FLProgNetworkTcpServerClient *FLProgNetworkTcpServer::client(uint8_t slot)
@@ -1137,6 +1153,9 @@ void FLProgNetworkTcpServer::serviceShutdown()
 
 uint8_t FLProgNetworkTcpServer::serverOwnedWiznetSocketCount() const
 {
+#if FLPROG_NETWORK_PROFILE_WIFI_ONLY
+    return 0;
+#else
     if (_clients == nullptr) return 0;
     uint8_t count = 0;
     for (uint8_t i = 0; i < _maxClients; i++)
@@ -1150,10 +1169,14 @@ uint8_t FLProgNetworkTcpServer::serverOwnedWiznetSocketCount() const
         }
     }
     return count;
+#endif
 }
 
 uint8_t FLProgNetworkTcpServer::externalWiznetSocketReservationCount() const
 {
+#if FLPROG_NETWORK_PROFILE_WIFI_ONLY
+    return 0;
+#else
     if (_network == nullptr)
     {
         return 0;
@@ -1162,6 +1185,7 @@ uint8_t FLProgNetworkTcpServer::externalWiznetSocketReservationCount() const
     const uint8_t reserved = _network->wiznetReservedSocketCount();
     const uint8_t owned = serverOwnedWiznetSocketCount();
     return reserved > owned ? (uint8_t)(reserved - owned) : 0;
+#endif
 }
 
 uint8_t FLProgNetworkTcpServer::effectiveClientCapacity() const
@@ -1179,6 +1203,7 @@ uint8_t FLProgNetworkTcpServer::effectiveClientCapacity() const
 
     uint8_t result = _maxClients;
 
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     if (transportIdValue == FLPROG_TRANSPORT_WIZNET)
     {
         const FLProgNetworkTransport *base =
@@ -1202,6 +1227,7 @@ uint8_t FLProgNetworkTcpServer::effectiveClientCapacity() const
         }
         return result;
     }
+#endif
 
     if (
         transportIdValue == FLPROG_TRANSPORT_WIFI ||
@@ -1300,10 +1326,12 @@ void FLProgNetworkTcpServer::reapSlots()
                 stateValue == FLPROG_SOCKET_STATE_STALE ||
                 stateValue == FLPROG_SOCKET_STATE_REOPEN_REQUIRED)
             {
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
                 if (item._transportId == FLPROG_TRANSPORT_WIZNET)
                 {
                     _lastWiznetCloseEvent = item._wiznetBackend.lastBackendEvent();
                 }
+#endif
                 item.requestCleanup();
             }
         }
@@ -1313,10 +1341,12 @@ void FLProgNetworkTcpServer::reapSlots()
                 stateValue == FLPROG_SOCKET_STATE_ERROR ||
                 stateValue == FLPROG_SOCKET_STATE_UNSUPPORTED)
             {
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
                 if (item._transportId == FLPROG_TRANSPORT_WIZNET)
                 {
                     _lastWiznetCloseEvent = item._wiznetBackend.lastBackendEvent();
                 }
+#endif
                 _serverError = FLPROG_TCP_SERVER_ERROR_LISTEN;
                 item.requestCleanup();
             }
@@ -1461,6 +1491,7 @@ void FLProgNetworkTcpServer::noteResourceWait()
     _serverError = FLPROG_TCP_SERVER_ERROR_RESOURCE;
 }
 
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
 void FLProgNetworkTcpServer::ensureWiznetListener()
 {
     if (clientCount() >= _maxClients || findWiznetListenerSlot() >= 0)
@@ -1501,6 +1532,7 @@ void FLProgNetworkTcpServer::ensureWiznetListener()
 
     _serverError = FLPROG_TCP_SERVER_ERROR_NONE;
 }
+#endif
 
 bool FLProgNetworkTcpServer::reservePosixListenerLease()
 {
@@ -1807,11 +1839,13 @@ void FLProgNetworkTcpServer::acceptStm32Clients()
 
 void FLProgNetworkTcpServer::ensureListener()
 {
+#if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     if (_boundTransportId == FLPROG_TRANSPORT_WIZNET)
     {
         ensureWiznetListener();
         return;
     }
+#endif
 
 #if FLPROG_NETWORK_HAS_STM32_ETHERNET
     if (_boundTransportId == FLPROG_TRANSPORT_RMII)

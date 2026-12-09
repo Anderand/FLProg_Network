@@ -323,6 +323,7 @@ private:
 
     uint8_t currentResult() const;
     void resetTargetState();
+    void endPrivateDns(bool cancel);
     void startResolvedTarget(IPAddress ip, uint8_t transportId);
     void dnsStep();
     void applyBackendOptions();
@@ -337,6 +338,68 @@ private:
     void resetReconnectBackoff();
     void advanceReconnectBackoff();
 
+#if FLPROG_NETWORK_COMPILE_PRIVATE_DNS
+    // Keep private DNS cache state per client while allocating the large
+    // resolver only on demand. Copies never share the owned resolver pointer.
+    class PrivateDnsStorage
+    {
+    public:
+        PrivateDnsStorage() : _resolver(nullptr), _attached(false) {}
+        ~PrivateDnsStorage() { destroy(); }
+
+        PrivateDnsStorage(const PrivateDnsStorage &)
+            : _resolver(nullptr), _attached(false) {}
+        PrivateDnsStorage &operator=(const PrivateDnsStorage &other)
+        {
+            if (this != &other) destroy();
+            return *this;
+        }
+
+        PrivateDnsStorage(PrivateDnsStorage &&other)
+            : _resolver(other._resolver), _attached(other._attached)
+        {
+            other._resolver = nullptr;
+            other._attached = false;
+        }
+        PrivateDnsStorage &operator=(PrivateDnsStorage &&other)
+        {
+            if (this != &other)
+            {
+                destroy();
+                _resolver = other._resolver;
+                _attached = other._attached;
+                other._resolver = nullptr;
+                other._attached = false;
+            }
+            return *this;
+        }
+
+        FLProgNetworkDns *get() const { return _resolver; }
+        bool attached() const { return _attached; }
+        void set(FLProgNetworkDns *resolver) { _resolver = resolver; }
+        void setAttached(bool value) { _attached = value; }
+        void detach(bool cancel)
+        {
+            if (_resolver == nullptr) return;
+            if (cancel) _resolver->cancel();
+            _resolver->end();
+            _attached = false;
+        }
+        void destroy()
+        {
+            if (_resolver == nullptr) return;
+            _resolver->end();
+            delete _resolver;
+            _resolver = nullptr;
+            _attached = false;
+        }
+
+    private:
+        FLProgNetworkDns *_resolver;
+        bool _attached;
+    };
+#endif
+
     FLProgNetworkInterface *_tcpNetwork = nullptr;
 #if !FLPROG_NETWORK_PROFILE_WIFI_ONLY
     FLProgWiznetSocketBackend _wiznetBackend;
@@ -349,8 +412,9 @@ private:
 #if FLPROG_NETWORK_HAS_STM32_ETHERNET
     FLProgStm32TcpClientBackend _stm32RmiiBackend;
 #endif
-    FLProgNetworkDns _privateDns;
-    bool _privateDnsAttached = false;
+#if FLPROG_NETWORK_COMPILE_PRIVATE_DNS
+    PrivateDnsStorage _privateDns;
+#endif
 
     uint8_t _logicalRoute = 0;
     uint16_t _targetPort = 0;

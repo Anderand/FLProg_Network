@@ -22,6 +22,7 @@
 #include "flprogNetworkTcpClient.h"
 #include "../flprogNetwork.h"
 
+#include <new>
 #include <string.h>
 
 #if FLPROG_NETWORK_HAS_POSIX_TCP
@@ -828,6 +829,7 @@ bool FLProgNetworkTcpClient::begin(
     FLProgNetworkInterface &network,
     uint8_t routeValue)
 {
+    endPrivateDns(true);
     _tcpNetwork = &network;
     _logicalRoute = routeValue;
 
@@ -866,13 +868,18 @@ bool FLProgNetworkTcpClient::begin(
 void FLProgNetworkTcpClient::end()
 {
     stop();
-    if (_privateDnsAttached)
-    {
-        _privateDns.end();
-        _privateDnsAttached = false;
-    }
+    endPrivateDns(true);
     FLProgNetworkSocket::end();
     _tcpNetwork = nullptr;
+}
+
+void FLProgNetworkTcpClient::endPrivateDns(bool cancel)
+{
+#if FLPROG_NETWORK_COMPILE_PRIVATE_DNS
+    _privateDns.detach(cancel);
+#else
+    (void)cancel;
+#endif
 }
 
 bool FLProgNetworkTcpClient::validTarget(IPAddress ip, uint16_t port)
@@ -987,12 +994,7 @@ void FLProgNetworkTcpClient::stop()
     _needResolve = false;
     _restartPending = false;
 
-    if (_privateDnsAttached)
-    {
-        _privateDns.cancel();
-        _privateDns.end();
-        _privateDnsAttached = false;
-    }
+    endPrivateDns(true);
 
     requestClose();
 }
@@ -1003,15 +1005,22 @@ bool FLProgNetworkTcpClient::setDnsPolicy(uint8_t value)
     {
         return false;
     }
+
+#if !FLPROG_NETWORK_COMPILE_PRIVATE_DNS
+    if (value == FLPROG_TCP_DNS_POLICY_PRIVATE)
+    {
+        return false;
+    }
+#endif
+
     if (_dnsPolicy == value)
     {
         return true;
     }
 
-    if (value == FLPROG_TCP_DNS_POLICY_SHARED && _privateDnsAttached)
+    if (value == FLPROG_TCP_DNS_POLICY_SHARED)
     {
-        _privateDns.end();
-        _privateDnsAttached = false;
+        endPrivateDns(true);
     }
 
     _dnsPolicy = value;
@@ -1031,18 +1040,31 @@ FLProgNetworkDns *FLProgNetworkTcpClient::activeDnsResolver()
         return nullptr;
     }
 
+#if FLPROG_NETWORK_COMPILE_PRIVATE_DNS
     if (_dnsPolicy == FLPROG_TCP_DNS_POLICY_PRIVATE)
     {
-        if (!_privateDnsAttached)
+        FLProgNetworkDns *resolver = _privateDns.get();
+        if (resolver == nullptr)
         {
-            if (!_privateDns.begin(*_tcpNetwork, _logicalRoute))
+            resolver = new (std::nothrow) FLProgNetworkDns();
+            if (resolver == nullptr)
             {
                 return nullptr;
             }
-            _privateDnsAttached = true;
+            _privateDns.set(resolver);
         }
-        return &_privateDns;
+        if (!_privateDns.attached())
+        {
+            if (!resolver->begin(*_tcpNetwork, _logicalRoute))
+            {
+                resolver->end();
+                return nullptr;
+            }
+            _privateDns.setAttached(true);
+        }
+        return resolver;
     }
+#endif
 
     return _tcpNetwork->dnsResolver();
 }
@@ -1235,11 +1257,12 @@ void FLProgNetworkTcpClient::dnsStep()
     {
         const IPAddress address = resolver->result();
         const uint8_t transportIdValue = resolver->transportId();
-        if (_dnsPolicy == FLPROG_TCP_DNS_POLICY_PRIVATE && _privateDnsAttached)
+#if FLPROG_NETWORK_COMPILE_PRIVATE_DNS
+        if (_dnsPolicy == FLPROG_TCP_DNS_POLICY_PRIVATE)
         {
-            _privateDns.end();
-            _privateDnsAttached = false;
+            endPrivateDns(false);
         }
+#endif
         startResolvedTarget(address, transportIdValue);
         return;
     }
@@ -1254,11 +1277,12 @@ void FLProgNetworkTcpClient::dnsStep()
         _clientError = FLPROG_TCP_CLIENT_ERROR_DNS;
         _lastDisconnectReason = FLPROG_TCP_DISCONNECT_DNS;
         _needResolve = false;
-        if (_dnsPolicy == FLPROG_TCP_DNS_POLICY_PRIVATE && _privateDnsAttached)
+#if FLPROG_NETWORK_COMPILE_PRIVATE_DNS
+        if (_dnsPolicy == FLPROG_TCP_DNS_POLICY_PRIVATE)
         {
-            _privateDns.end();
-            _privateDnsAttached = false;
+            endPrivateDns(false);
         }
+#endif
     }
 }
 
@@ -1282,12 +1306,7 @@ void FLProgNetworkTcpClient::scheduleRestart(
     _restartAt = millis() + delayMs;
     requestClose();
 
-    if (_privateDnsAttached)
-    {
-        _privateDns.cancel();
-        _privateDns.end();
-        _privateDnsAttached = false;
-    }
+    endPrivateDns(true);
 }
 
 void FLProgNetworkTcpClient::serviceRestart()

@@ -23,6 +23,7 @@
 #include <IPAddress.h>
 #include <stdint.h>
 #include <stddef.h>
+#include "../flprogNetworkProfile.h"
 #include "../service/flprogNetworkService.h"
 #include "flprogNetworkUdp.h"
 
@@ -49,7 +50,13 @@ class FLProgNetworkInterface;
 #endif
 
 #ifndef FLPROG_DNS_CACHE_SIZE
-#define FLPROG_DNS_CACHE_SIZE 4
+  #if defined(ARDUINO_ARCH_AVR)
+    // AVR: one cached name saves about 450 B in the measured Mega build. Other
+    // names are resolved again when needed; FLPROG_DNS_CACHE_SIZE can override.
+    #define FLPROG_DNS_CACHE_SIZE 1
+  #else
+    #define FLPROG_DNS_CACHE_SIZE 4
+  #endif
 #endif
 
 #ifndef FLPROG_DNS_DEFAULT_TIMEOUT
