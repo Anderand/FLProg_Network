@@ -9,7 +9,7 @@
 
 ## FLProg IDE (Firmware Studio)
 
-Исходники прошивочной среды находятся отдельно от WebUI-редактора: [FLProgIDE](FLProgIDE/README_RU.md). В Git добавлен кодовый набор и тесты, без переносимого runtime, компиляторов, кэшей и пользовательских настроек.
+Исходники прошивочной среды вынесены в самостоятельный репозиторий: [Anderand/FLProgIDE](https://github.com/Anderand/FLProgIDE). В этом репозитории FLProg_Network хранятся сетевые библиотеки и связанные проекты.
 
 Версия Network: `1.0.0-rc.6a.dev.20-ntp-timezones`, API `10006`. Поддерживаются Arduino SPI и автоматическая привязка RT_HW через `flprogEthernet.h`; явный выбор backend сохраняется. [Контракт RESET/SPI](Документация/NETWORK_SETTERS_RU.md).
 
