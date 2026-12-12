@@ -978,8 +978,8 @@
     },
     {
       "path": "tests/mqtt_broker_backpressure_acceptance.test.js",
-      "bytes": 1589,
-      "sha256": "82231fd9614b2f48d24d29a0e7f5b5834986e3c531fd63d39acfa1ad04fbca27"
+      "bytes": 1565,
+      "sha256": "5bd928e38c47e558d95c027ba083d419c30f6550bb6bfd72ef8ca166db6bceb8"
     },
     {
       "path": "tests/mqtt_broker_engine_acceptance.cpp",
@@ -988,8 +988,8 @@
     },
     {
       "path": "tests/mqtt_broker_engine_acceptance.test.js",
-      "bytes": 1790,
-      "sha256": "30a9321cf94f89b15452af6ab87f5b3453c1c99d1cf629691272e02c1d5a04cd"
+      "bytes": 1755,
+      "sha256": "ec4f8334a5a747ce018d2132076b34f70d4f823d853ac3b0dccb1dc6307a80a1"
     },
     {
       "path": "tests/mqtt_broker_paho_acceptance.py",
@@ -998,8 +998,8 @@
     },
     {
       "path": "tests/mqtt_broker_paho_acceptance.test.js",
-      "bytes": 2593,
-      "sha256": "5e6bab414223b86b0d4bcb3e34be64c37ccc025772690e38d8614b24a8b6c9eb"
+      "bytes": 2569,
+      "sha256": "877e0feb008e1ff8131f4dc66725d64206c4f477317a0d5bb4b75fcf69a7413b"
     },
     {
       "path": "tests/mqtt_broker_paho_tcp_fixture.cpp",
@@ -1013,8 +1013,8 @@
     },
     {
       "path": "tests/mqtt_broker_qos12_acceptance.test.js",
-      "bytes": 1567,
-      "sha256": "8c66f2b5400659c42fd372501232abc12d2fe1d1fbdf23cc32c474a5096a1013"
+      "bytes": 1543,
+      "sha256": "19f0d9ca4612073c59055e5bfd806e50489da9cd82cb64ce2e279d56e79b2e48"
     },
     {
       "path": "tests/mqtt_broker_unsupported_guard.test.js",

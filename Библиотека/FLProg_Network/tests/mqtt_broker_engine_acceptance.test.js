@@ -15,12 +15,11 @@ test('dev.23 MQTT broker engine passes parser/auth/retention/client lifecycle ac
 }, () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'flprog-dev28-mqtt-engine-'));
   try {
-    const source = path.join(testsDir, 'mqtt_broker_engine_acceptance.cpp');
+    const source = 'mqtt_broker_engine_acceptance.cpp';
     const executable = path.join(temp, 'mqtt-broker-engine-acceptance.exe');
     const batch = path.join(temp, 'compile-and-run.cmd');
     fs.writeFileSync(batch, [
       '@echo off',
-      `cd /d "${testsDir}"`,
       `call "${vsDevCmd}" >nul`,
       'if errorlevel 1 exit /b 1',
       `"${clExe}" /nologo /EHsc /std:c++17 /utf-8 "${source}" /Fo:"${path.join(temp, 'mqtt_broker_engine_acceptance.obj')}" /Fe:"${executable}"`,
@@ -28,7 +27,7 @@ test('dev.23 MQTT broker engine passes parser/auth/retention/client lifecycle ac
       `"${executable}"`,
       'exit /b %errorlevel%', ''
     ].join('\r\n'), 'utf8');
-    const result = spawnSync('cmd.exe', ['/d', '/c', batch], { encoding: 'utf8', windowsHide: true, timeout: 30000 });
+    const result = spawnSync('cmd.exe', ['/d', '/c', batch], { cwd: testsDir, encoding: 'utf8', windowsHide: true, timeout: 30000 });
     assert.equal(result.status, 0, `${result.stdout || ''}\n${result.stderr || ''}`);
     assert.match(result.stdout, /PASS dev23 broker engine/);
   } finally {

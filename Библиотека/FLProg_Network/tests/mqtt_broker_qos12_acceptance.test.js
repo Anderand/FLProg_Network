@@ -13,13 +13,13 @@ test('dev.23 MQTT QoS1/2 handshakes, dedupe, retries, retained QoS and wildcard 
   try {
     const exe=path.join(temp,'mqtt-qos12.exe');
     const batch=path.join(temp,'run.cmd');
-    const src=path.join(dir,'mqtt_broker_qos12_acceptance.cpp');
+    const src='mqtt_broker_qos12_acceptance.cpp';
     fs.writeFileSync(batch,[
-      '@echo off',`cd /d "${dir}"`,`call "${vs}" >nul`,'if errorlevel 1 exit /b 1',
+      '@echo off',`call "${vs}" >nul`,'if errorlevel 1 exit /b 1',
       `"${cl}" /nologo /EHsc /std:c++17 /utf-8 "${src}" /Fo:"${path.join(temp,'mqtt_broker_qos12_acceptance.obj')}" /Fe:"${exe}"`,'if errorlevel 1 exit /b 1',
       `"${exe}"`,'exit /b %errorlevel%',''
     ].join('\r\n'),'utf8');
-    const result=spawnSync('cmd.exe',['/d','/c',batch],{encoding:'utf8',windowsHide:true,timeout:30000});
+    const result=spawnSync('cmd.exe',['/d','/c',batch],{cwd:dir,encoding:'utf8',windowsHide:true,timeout:30000});
     assert.equal(result.status,0,`${result.stdout||''}\n${result.stderr||''}`);
     assert.match(result.stdout,/PASS dev23 MQTT QoS1\/2/);
   } finally { fs.rmSync(temp,{recursive:true,force:true,maxRetries:5,retryDelay:100}); }

@@ -29,12 +29,12 @@ test('dev.23 broker interoperates with Paho clients over localhost TCP',{
   try {
     const exe=path.join(temp,'broker-paho-fixture.exe');
     const batch=path.join(temp,'build.cmd');
-    const source=path.join(dir,'mqtt_broker_paho_tcp_fixture.cpp');
+    const source='mqtt_broker_paho_tcp_fixture.cpp';
     fs.writeFileSync(batch,[
-      '@echo off',`cd /d "${dir}"`,`call "${vs}" >nul`,'if errorlevel 1 exit /b 1',
+      '@echo off',`call "${vs}" >nul`,'if errorlevel 1 exit /b 1',
       `"${cl}" /nologo /EHsc /std:c++17 /utf-8 "${source}" /Fo:"${path.join(temp,'mqtt_broker_paho_tcp_fixture.obj')}" /Fe:"${exe}" /link Ws2_32.lib`,'if errorlevel 1 exit /b 1',''
     ].join('\r\n'),'utf8');
-    const build=spawnSync('cmd.exe',['/d','/c',batch],{encoding:'utf8',windowsHide:true,timeout:30000});
+    const build=spawnSync('cmd.exe',['/d','/c',batch],{cwd:dir,encoding:'utf8',windowsHide:true,timeout:30000});
     assert.equal(build.status,0,`${build.stdout||''}\n${build.stderr||''}`);
     const port=await freePort();
     server=spawn(exe,[String(port)],{windowsHide:true,stdio:'ignore'});
