@@ -26,7 +26,11 @@
 // behavior. It only provides stable NET NUM -> FLProgNetworkInterface mapping.
 
 #ifndef FLPROG_NETWORK_MAX_DEVICES
-#define FLPROG_NETWORK_MAX_DEVICES 8
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_NETWORK_MAX_DEVICES 2
+  #else
+    #define FLPROG_NETWORK_MAX_DEVICES 8
+  #endif
 #endif
 
 class FLProgNetworkInterface;

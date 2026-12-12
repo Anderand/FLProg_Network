@@ -66,7 +66,9 @@ private:
 
     static uint8_t normalize(uint8_t bus)
     {
-        return (bus < BUS_COUNT) ? bus : 0;
+        // 255 is the public "default SPI" selector and shares bus 0. Other
+        // out-of-range IDs stay invalid; they must never alias a real bus.
+        return bus == 255 ? 0 : ((bus < BUS_COUNT) ? bus : 255);
     }
 
     static const void *_owner[BUS_COUNT];

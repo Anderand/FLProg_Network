@@ -1,10 +1,16 @@
-# FLProg_Network dev.25
+# FLProg_Network dev.28 · R2
+
+[Проверка с телефона](docs/PHONE_WEB_TEST_RU.md) для ESP32-C3 и ESP32-S3. Скетч поднимает точку доступа, браузер проверяет HTTP и повторное подключение WebSocket.
+
+[Установка и проверки dev.28](docs/CURRENT_RELEASE_STATUS_RU.md). WebSocket включается регистрацией маршрута на HTTP-порту. Подробности в [руководстве WebSocket](docs/WEBSOCKET_SERVER_RU.md) и [примере для браузера](examples/WebSocket_Echo/WebSocket_Echo.ino). Обычные страницы FLProg продолжают использовать HTTP.
 
 dev.25 включает одновременную работу Wi-Fi-клиента и SoftAP на платах RP с модулем CYW43, а TCP/HTTP-сервер библиотеки может принимать запросы через оба интерфейса. Проверено на Raspberry Pi Pico W: подключение к STA и HTTP через точку доступа.
 
 Экспериментальный MQTT-брокер остаётся отдельным прототипом и не подключён к типовой генерации блоков FLProg. Его ограничения описаны в [документе прототипа](docs/MQTT_BROKER_SERVICE_DEV23_RU.md).
 
-Дата релизного snapshot: 27.09.2026.
+## История проверок предыдущих версий
+
+Сведения ниже относятся к предыдущим выпускам. Результаты для dev.28 приведены отдельно в начале документа.
 
 Библиотека реализует единый transport/network-manager слой для generated
 FLProg-проектов с Wi-Fi STA/AP, W5500 и RMII. API level: `10006`.

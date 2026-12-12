@@ -23,6 +23,12 @@ enum : uint8_t
     WIZNET_OTA_RESTART = 4
 };
 
+// All OTA states are serviced cooperatively from pool(); these limits prevent a
+// stale invitation or silent TCP peer from holding the global Update object.
+static const uint32_t WIZNET_OTA_AUTH_TIMEOUT_MS = 30000UL;
+static const uint32_t WIZNET_OTA_CONNECT_TIMEOUT_MS = 20000UL;
+static const uint32_t WIZNET_OTA_PROGRESS_TIMEOUT_MS = 15000UL;
+
 #if FLPROG_NETWORK_COMPILE_WIZNET_OTA
 bool makeSha256(const uint8_t *data, size_t length, uint8_t output[32])
 {
@@ -106,8 +112,9 @@ bool derivePbkdf2Sha256(const char *password, const char *salt, uint8_t result[3
 FLProgNetworkOtaWiznet::FLProgNetworkOtaWiznet()
     : _udp(nullptr), _client(nullptr), _hostPort(0), _listenPort(3232),
       _imageSize(0), _bytesReceived(0), _updateStartCount(0), _updateEndCount(0),
-      _updateErrorCount(0), _restartAt(0), _state(WIZNET_OTA_IDLE), _error(0),
-      _ready(false), _updating(false), _connectRequested(false)
+      _updateErrorCount(0), _restartAt(0), _stateStartedAt(0), _lastProgressAt(0),
+      _state(WIZNET_OTA_IDLE), _error(0), _ready(false), _updating(false),
+      _ownsUpdate(false), _connectRequested(false)
 {
     _password[0] = 0;
     _nonce[0] = 0;
@@ -189,23 +196,25 @@ void FLProgNetworkOtaWiznet::end()
 void FLProgNetworkOtaWiznet::pool()
 {
 #if FLPROG_NETWORK_COMPILE_WIZNET_OTA
-    FLProgNetworkInterface *network = serviceNetwork();
-    if (!_ready || network == nullptr || !network->wiznetIsReady())
-    {
-        if (_updating || Update.isRunning())
-        {
-            abortUpdate();
-            _error = 4;
-            _updateErrorCount++;
-        }
-        return;
-    }
-
+    // A completed write owns the restart transition even if the wired link
+    // disappears immediately afterwards.
     if (_state == WIZNET_OTA_RESTART)
     {
         if (static_cast<int32_t>(millis() - _restartAt) >= 0)
         {
             ESP.restart();
+        }
+        return;
+    }
+
+    FLProgNetworkInterface *network = serviceNetwork();
+    if (!_ready || network == nullptr || !network->wiznetIsReady())
+    {
+        if (_state != WIZNET_OTA_IDLE || _ownsUpdate)
+        {
+            abortUpdate();
+            _error = 4;
+            _updateErrorCount++;
         }
         return;
     }
@@ -216,6 +225,12 @@ void FLProgNetworkOtaWiznet::pool()
     }
     else if (_state == WIZNET_OTA_WAIT_AUTH)
     {
+        if (static_cast<uint32_t>(millis() - _stateStartedAt) >= WIZNET_OTA_AUTH_TIMEOUT_MS)
+        {
+            abortUpdate();
+            fail(5);
+            return;
+        }
         if (_udp->parsePacket() > 0)
         {
             char message[160] = {0};
@@ -229,7 +244,18 @@ void FLProgNetworkOtaWiznet::pool()
                 if (sscanf(message, "%u %64s %64s", &command, cnonce, response) == 3 &&
                     command == 200 && verifyAuth(cnonce, response))
                 {
-                    if (!Update.begin(_imageSize, U_FLASH) || !Update.setMD5(_expectedMd5))
+                    if (!Update.begin(_imageSize, U_FLASH))
+                    {
+                        _ownsUpdate = false;
+                        _error = 7;
+                        _state = WIZNET_OTA_IDLE;
+                        _udp->beginPacket(_udp->remoteIP(), _udp->remotePort());
+                        _udp->write(reinterpret_cast<const uint8_t *>("Update begin failed"), 19);
+                        _udp->endPacket();
+                        return;
+                    }
+                    _ownsUpdate = true;
+                    if (!Update.setMD5(_expectedMd5))
                     {
                         abortUpdate();
                         _error = 7;
@@ -243,6 +269,7 @@ void FLProgNetworkOtaWiznet::pool()
                     _udp->write(reinterpret_cast<const uint8_t *>("OK"), 2);
                     _udp->endPacket();
                     _state = WIZNET_OTA_WAIT_CLIENT;
+                    _stateStartedAt = millis();
                     _connectRequested = false;
                     _error = 0;
                 }
@@ -270,10 +297,19 @@ void FLProgNetworkOtaWiznet::pool()
                 return;
             }
         }
+        if (static_cast<uint32_t>(millis() - _stateStartedAt) >= WIZNET_OTA_CONNECT_TIMEOUT_MS ||
+            _client->clientError() != FLPROG_TCP_CLIENT_ERROR_NONE ||
+            _client->state() == FLPROG_SOCKET_STATE_ERROR)
+        {
+            abortUpdate();
+            fail(6);
+            return;
+        }
         if (_client->connected())
         {
             _state = WIZNET_OTA_RECEIVE;
             _updating = true;
+            _lastProgressAt = millis();
             _updateStartCount++;
         }
     }
@@ -326,6 +362,7 @@ bool FLProgNetworkOtaWiznet::receiveInvitation()
     _udp->write(reinterpret_cast<const uint8_t *>(_nonce), 64);
     _udp->endPacket();
     _state = WIZNET_OTA_WAIT_AUTH;
+    _stateStartedAt = millis();
     return true;
 #else
     return false;
@@ -377,6 +414,12 @@ void FLProgNetworkOtaWiznet::streamFirmware()
 {
 #if FLPROG_NETWORK_COMPILE_WIZNET_OTA
     uint8_t buffer[1024];
+    if (static_cast<uint32_t>(millis() - _lastProgressAt) >= WIZNET_OTA_PROGRESS_TIMEOUT_MS)
+    {
+        abortUpdate();
+        fail(6);
+        return;
+    }
     const int available = _client->available();
     if (available <= 0)
     {
@@ -404,6 +447,7 @@ void FLProgNetworkOtaWiznet::streamFirmware()
         return;
     }
     _bytesReceived += static_cast<uint32_t>(written);
+    _lastProgressAt = millis();
     char acknowledgement[12];
     const int ackLength = snprintf(acknowledgement, sizeof(acknowledgement), "%u", static_cast<unsigned>(written));
     _client->write(reinterpret_cast<const uint8_t *>(acknowledgement), static_cast<size_t>(ackLength));
@@ -412,6 +456,7 @@ void FLProgNetworkOtaWiznet::streamFirmware()
     {
         if (Update.end(true))
         {
+            _ownsUpdate = false;
             _client->write(reinterpret_cast<const uint8_t *>("OK"), 2);
             _client->stop();
             _updating = false;
@@ -431,9 +476,10 @@ void FLProgNetworkOtaWiznet::streamFirmware()
 void FLProgNetworkOtaWiznet::abortUpdate()
 {
 #if FLPROG_NETWORK_COMPILE_WIZNET_OTA
-    if (_updating || Update.isRunning())
+    if (_ownsUpdate)
     {
         Update.abort();
+        _ownsUpdate = false;
     }
     if (_client != nullptr)
     {

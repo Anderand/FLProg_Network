@@ -73,9 +73,12 @@ private:
     uint32_t _updateEndCount;
     uint32_t _updateErrorCount;
     uint32_t _restartAt;
+    uint32_t _stateStartedAt;
+    uint32_t _lastProgressAt;
     uint8_t _state;
     uint8_t _error;
     bool _ready;
     bool _updating;
+    bool _ownsUpdate;
     bool _connectRequested;
 };

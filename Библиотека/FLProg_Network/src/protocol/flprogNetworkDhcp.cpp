@@ -25,6 +25,9 @@
 #include "flprogNetworkDhcp.h"
 #include "../flprogNetwork.h"
 #include <string.h>
+#if defined(ARDUINO_ARCH_AVR)
+#include <stdlib.h>
+#endif
 
 static const uint8_t FLPROG_DHCP_MAGIC_COOKIE[4] = {99, 130, 83, 99};
 
@@ -56,6 +59,15 @@ bool FLProgWiznetDhcp::begin(FLProgNetworkInterface &network)
         end(false);
         _network = &network;
         _wiznetUdp.hardware(network.wiznetHardware());
+    }
+
+    if (!ensurePacketBuffer())
+    {
+        _network = nullptr;
+        _udp = nullptr;
+        _error = FLPROG_DHCP_ERROR_HARDWARE;
+        setState(FLPROG_DHCP_STATE_FAILED);
+        return false;
     }
 
     _udp = (_externalBackend != nullptr)
@@ -100,6 +112,10 @@ void FLProgWiznetDhcp::end(bool clearAddress)
     _udp = nullptr;
     _exchange = EXCHANGE_NONE;
     setState(FLPROG_DHCP_STATE_DISABLED);
+#if defined(ARDUINO_ARCH_AVR)
+    free(_packet);
+    _packet = nullptr;
+#endif
 }
 
 void FLProgWiznetDhcp::restart()
@@ -147,17 +163,47 @@ bool FLProgWiznetDhcp::release()
 
 uint32_t FLProgWiznetDhcp::leaseAge() const
 {
-    if (_leaseStarted == 0)
+    if (!_leaseAgeActive)
     {
         return 0;
     }
+    const uint32_t elapsedMs = static_cast<uint32_t>(millis() - _leaseAgeLastSample);
+    return _leaseAgeSeconds + elapsedMs / 1000UL;
+}
 
-    return (uint32_t)(millis() - _leaseStarted) / 1000UL;
+void FLProgWiznetDhcp::sampleLeaseAge(uint32_t now)
+{
+    if (!_leaseAgeActive)
+    {
+        return;
+    }
+    const uint32_t elapsedMs = static_cast<uint32_t>(now - _leaseAgeLastSample);
+    const uint32_t wholeSeconds = elapsedMs / 1000UL;
+    _leaseAgeSeconds += wholeSeconds;
+    // Advance only by consumed whole seconds. The sub-second remainder stays
+    // encoded in the cursor and survives the next pool() call without 64-bit math.
+    _leaseAgeLastSample += wholeSeconds * 1000UL;
 }
 
 void FLProgWiznetDhcp::setState(uint8_t value)
 {
     _state = value;
+}
+
+bool FLProgWiznetDhcp::ensurePacketBuffer()
+{
+#if defined(ARDUINO_ARCH_AVR)
+    if (_packet == nullptr)
+    {
+        _packet = static_cast<uint8_t *>(malloc(packetBufferSize()));
+        if (_packet == nullptr)
+        {
+            return false;
+        }
+        memset(_packet, 0, packetBufferSize());
+    }
+#endif
+    return true;
 }
 
 bool FLProgWiznetDhcp::ipIsZero(IPAddress ip)
@@ -396,7 +442,9 @@ void FLProgWiznetDhcp::clearLease(bool clearHardware)
     _leaseTime = 0;
     _renewalTime = 0;
     _rebindingTime = 0;
-    _leaseStarted = 0;
+    _leaseAgeLastSample = 0;
+    _leaseAgeSeconds = 0;
+    _leaseAgeActive = false;
     _exchangeAttempt = 0;
     _lastMessageType = 0;
     _arpProbeStarted = false;
@@ -448,7 +496,7 @@ size_t FLProgWiznetDhcp::buildPacket(
     bool ciaddrPresent,
     bool broadcastFlag)
 {
-    memset(_packet, 0, sizeof(_packet));
+    memset(_packet, 0, packetBufferSize());
 
     _packet[0] = 1; // BOOTREQUEST
     _packet[1] = 1; // Ethernet
@@ -855,8 +903,8 @@ bool FLProgWiznetDhcp::receiveReply(Reply &reply)
         return false;
     }
 
-    const size_t amount = (packetSize > (int)sizeof(_packet))
-        ? sizeof(_packet)
+    const size_t amount = (packetSize > (int)packetBufferSize())
+        ? packetBufferSize()
         : (size_t)packetSize;
 
     const int received = _udp->packetRead(_packet, amount);
@@ -985,7 +1033,9 @@ void FLProgWiznetDhcp::finalizeAck()
     _declinePending = false;
 
     applyLease();
-    _leaseStarted = millis();
+    _leaseAgeLastSample = millis();
+    _leaseAgeSeconds = 0;
+    _leaseAgeActive = true;
     _exchange = EXCHANGE_NONE;
     _exchangeAttempt = 0;
     _conflictProbeStarted = 0;
@@ -1177,6 +1227,7 @@ void FLProgWiznetDhcp::pool()
     }
 
     const uint32_t now = millis();
+    sampleLeaseAge(now);
 
     if (_socketReleasePending)
     {

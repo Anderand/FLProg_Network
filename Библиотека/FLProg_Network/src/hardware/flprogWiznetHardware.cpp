@@ -229,6 +229,14 @@ bool FLProgWiznetHardware::beginBus()
 {
     syncSpiBackendConfiguration();
 
+    const uint8_t backendBus = effectiveSpiBus();
+    if (backendBus != 255 && backendBus >= 4)
+    {
+        _lastSpiStatus = FLPROG_SPI_STATUS_UNAVAILABLE;
+        _spiOperationStatus = FLPROG_SPI_STATUS_UNAVAILABLE;
+        return false;
+    }
+
     if (_spiBackend == nullptr || !_spiBackend->busAvailable())
     {
         _lastSpiStatus = FLPROG_SPI_STATUS_UNAVAILABLE;
@@ -257,6 +265,12 @@ bool FLProgWiznetHardware::beginBus()
 bool FLProgWiznetHardware::acquireSpi()
 {
     const uint8_t bus = normalizedBus();
+    if (bus != 255 && bus >= 4)
+    {
+        _lastSpiStatus = FLPROG_SPI_STATUS_UNAVAILABLE;
+        _spiOperationStatus = FLPROG_SPI_STATUS_UNAVAILABLE;
+        return false;
+    }
 
     // Повторный захват тем же объектом Wiznet не вызывает внешние hooks второй раз
     // и не проверяет собственный общий Busy-флаг.
@@ -309,6 +323,10 @@ bool FLProgWiznetHardware::acquireSpi()
 void FLProgWiznetHardware::releaseSpi()
 {
     const uint8_t bus = normalizedBus();
+    if (bus != 255 && bus >= 4)
+    {
+        return;
+    }
     const bool outermost =
         FLProgSpiArbiter::unlock(bus, this);
 

@@ -104,6 +104,7 @@ public:
     void stop();
 
     uint32_t acceptedAt() const { return _acceptedAt; }
+    uint8_t acceptGeneration() const { return _acceptGeneration; }
     uint32_t lastActivityAt() const { return _lastActivityAt; }
     uint32_t idleFor() const
     {
@@ -202,6 +203,7 @@ private:
     bool _accepted = false;
     bool _pendingAccept = false;
     bool _cleanupRequested = false;
+    uint8_t _acceptGeneration = 0;
 
     uint32_t _acceptedAt = 0;
     uint32_t _lastActivityAt = 0;

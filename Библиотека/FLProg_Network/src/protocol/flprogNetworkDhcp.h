@@ -305,6 +305,8 @@ private:
     bool appendOptionIp(uint8_t code, IPAddress ip, size_t &position);
 
     void setState(uint8_t value);
+    bool ensurePacketBuffer();
+    size_t packetBufferSize() const { return FLPROG_DHCP_MAX_PACKET_SIZE; }
     void startInitialExchange();
     void startRenewExchange(bool rebind);
     void acceptOffer(const Reply &reply);
@@ -317,6 +319,7 @@ private:
     void startAnnouncement(uint8_t count, uint8_t targetState);
     void scheduleReacquireAfterConflict();
     void clearLease(bool clearHardware);
+    void sampleLeaseAge(uint32_t now);
     void applyZeroAddress();
     void applyLease();
 
@@ -349,7 +352,9 @@ private:
     uint32_t _xid = 0;
     uint32_t _exchangeStarted = 0;
     uint32_t _lastSend = 0;
-    uint32_t _leaseStarted = 0;
+    uint32_t _leaseAgeLastSample = 0;
+    uint32_t _leaseAgeSeconds = 0;
+    bool _leaseAgeActive = false;
     uint8_t _exchangeAttempt = 0;
 
     IPAddress _offeredIp = IPAddress(0, 0, 0, 0);
@@ -402,7 +407,13 @@ private:
     uint32_t _arpRateLimitCount = 0;
     uint8_t _arpConflictSeriesCount = 0;
 
+#if defined(ARDUINO_ARCH_AVR)
+    // Keep the DHCP workspace off static-IP AVR builds. Acquire it only when
+    // this client starts DHCP and release it again from end().
+    uint8_t *_packet = nullptr;
+#else
     uint8_t _packet[FLPROG_DHCP_MAX_PACKET_SIZE] = {0};
+#endif
 };
 #else
 // Static-IP profile compatibility facade. It deliberately carries no packet

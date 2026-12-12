@@ -61,5 +61,7 @@ void loop()
                       network.clientIsReady() ? 1U : 0U,
                       mqttBroker.listening() ? 1U : 0U,
                       mqttBroker.connectedClients(), mqttBroker.maxClients());
+        Serial.printf("MQTT subscriber delivery drops=%lu\n",
+                      (unsigned long)mqttBroker.liveDeliveryDrops());
     }
 }

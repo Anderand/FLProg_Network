@@ -351,6 +351,7 @@ bool FLProgNetworkTcpServerClient::promoteAccepted()
     _listener = false;
     _pendingAccept = false;
     _accepted = true;
+    if (++_acceptGeneration == 0) ++_acceptGeneration;
     _acceptedAt = millis();
     _lastActivityAt = _acceptedAt;
     return true;

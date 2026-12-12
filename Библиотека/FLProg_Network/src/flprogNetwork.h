@@ -126,8 +126,8 @@ inline String flprogNetworkIpAddressToString(const IPAddress &address)
 #define FLPROG_NETWORK_VERSION_MAJOR 1
 #define FLPROG_NETWORK_VERSION_MINOR 0
 #define FLPROG_NETWORK_VERSION_PATCH 0
-#define FLPROG_NETWORK_VERSION_DEV   25
-#define FLPROG_NETWORK_VERSION_STRING "1.0.0-rc.6a.dev.25"
+#define FLPROG_NETWORK_VERSION_DEV   28
+#define FLPROG_NETWORK_VERSION_STRING "1.0.0-rc.6a.dev.28"
 #define FLPROG_NETWORK_API_LEVEL 10006UL
 #define FLPROG_NETWORK_HAS_TYPED_DEVICE_LOOKUP 1
 #define FLPROG_NETWORK_HAS_TYPED_DEVICE_EXISTS 1
@@ -209,10 +209,18 @@ inline String flprogNetworkIpAddressToString(const IPAddress &address)
 #endif
 
 #ifndef FLPROG_NETWORK_MAX_MANAGED_SOCKETS
-#define FLPROG_NETWORK_MAX_MANAGED_SOCKETS 16
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_NETWORK_MAX_MANAGED_SOCKETS 8
+  #else
+    #define FLPROG_NETWORK_MAX_MANAGED_SOCKETS 16
+  #endif
 #endif
 #ifndef FLPROG_NETWORK_MAX_MANAGED_SERVICES
-#define FLPROG_NETWORK_MAX_MANAGED_SERVICES 8
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_NETWORK_MAX_MANAGED_SERVICES 4
+  #else
+    #define FLPROG_NETWORK_MAX_MANAGED_SERVICES 8
+  #endif
 #endif
 #ifndef FLPROG_NETWORK_ROUTE_WIZNET
 #define FLPROG_NETWORK_ROUTE_WIZNET 4
@@ -560,6 +568,9 @@ public:
     bool accessPointIsReady() const { return _apReady; }
     IPAddress accessPointIP() const;
     String accessPointIPString() const { return flprogNetworkIpAddressToString(accessPointIP()); }
+    // Current station count is sampled from the platform. ESP32 core 3.x and
+    // ESP8266 core 3.x count AP_CLIENT_JOINED/LEFT from platform events; other
+    // platforms use polling, which may miss a same-count client replacement.
     uint8_t accessPointStationCount() const { return _apStationCount; }
 
     // LEGACY FLProg_Ethernet SoftAP facade. FLProg 9.8.1 generated
@@ -1569,6 +1580,9 @@ private:
     uint32_t _wifiSessionRestartStarted = 0;
 
     uint8_t _apStationCount = 0;
+    uint32_t _apJoinEventSeen = 0;
+    uint32_t _apLeaveEventSeen = 0;
+    bool _apEventTelemetryEnabled = false;
     bool _prevApReady = false;
     bool _prevWifiReadyForEvents = false;
     uint8_t _wifiScanState = FLPROG_WIFI_SCAN_IDLE;

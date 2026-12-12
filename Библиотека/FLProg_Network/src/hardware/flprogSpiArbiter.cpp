@@ -33,6 +33,11 @@ bool FLProgSpiArbiter::tryLock(uint8_t bus, const void *owner)
 {
     const uint8_t index = normalize(bus);
 
+    if (index >= BUS_COUNT)
+    {
+        return false;
+    }
+
     if (owner == nullptr)
     {
         noteConflict(index);
@@ -63,6 +68,11 @@ bool FLProgSpiArbiter::unlock(uint8_t bus, const void *owner)
 {
     const uint8_t index = normalize(bus);
 
+    if (index >= BUS_COUNT)
+    {
+        return false;
+    }
+
     if (_owner[index] != owner || _depth[index] == 0)
     {
         return false;
@@ -83,6 +93,11 @@ bool FLProgSpiArbiter::isBusy(uint8_t bus, const void *owner)
 {
     const uint8_t index = normalize(bus);
 
+    if (index >= BUS_COUNT)
+    {
+        return true;
+    }
+
     if (_owner[index] == nullptr)
     {
         return false;
@@ -99,37 +114,44 @@ bool FLProgSpiArbiter::isBusy(uint8_t bus, const void *owner)
 bool FLProgSpiArbiter::isOwnedBy(uint8_t bus, const void *owner)
 {
     const uint8_t index = normalize(bus);
+    if (index >= BUS_COUNT) return false;
     return owner != nullptr && _owner[index] == owner;
 }
 
 void FLProgSpiArbiter::noteConflict(uint8_t bus)
 {
-    _conflicts[normalize(bus)]++;
+    const uint8_t index = normalize(bus);
+    if (index < BUS_COUNT) _conflicts[index]++;
 }
 
 void FLProgSpiArbiter::noteTransaction(uint8_t bus)
 {
-    _transactions[normalize(bus)]++;
+    const uint8_t index = normalize(bus);
+    if (index < BUS_COUNT) _transactions[index]++;
 }
 
 uint32_t FLProgSpiArbiter::conflictCount(uint8_t bus)
 {
-    return _conflicts[normalize(bus)];
+    const uint8_t index = normalize(bus);
+    return index < BUS_COUNT ? _conflicts[index] : 0;
 }
 
 uint32_t FLProgSpiArbiter::transactionCount(uint8_t bus)
 {
-    return _transactions[normalize(bus)];
+    const uint8_t index = normalize(bus);
+    return index < BUS_COUNT ? _transactions[index] : 0;
 }
 
 uint8_t FLProgSpiArbiter::lockDepth(uint8_t bus)
 {
-    return _depth[normalize(bus)];
+    const uint8_t index = normalize(bus);
+    return index < BUS_COUNT ? _depth[index] : 0;
 }
 
 void FLProgSpiArbiter::resetStatistics(uint8_t bus)
 {
     const uint8_t index = normalize(bus);
+    if (index >= BUS_COUNT) return;
     _conflicts[index] = 0;
     _transactions[index] = 0;
 }

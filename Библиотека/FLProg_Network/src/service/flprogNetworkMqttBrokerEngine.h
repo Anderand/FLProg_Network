@@ -15,6 +15,9 @@
 #ifndef FLPROG_MQTT_BROKER_MAX_RETRIES
 #define FLPROG_MQTT_BROKER_MAX_RETRIES 3U
 #endif
+#ifndef FLPROG_MQTT_BROKER_CONNECT_TIMEOUT_MS
+#define FLPROG_MQTT_BROKER_CONNECT_TIMEOUT_MS 10000UL
+#endif
 
 template<class ClientT, size_t MaxClients=4, size_t MaxSubscriptions=8,
          size_t MaxRetained=8, size_t MaxPacket=256, size_t MaxInflight=4>
@@ -46,15 +49,20 @@ class FLProgNetworkMqttBrokerEngine {
     size_t bodyLen;
     uint32_t remaining;
     uint16_t nextPacketId;
+    char clientId[TopicBytes];
+    uint16_t keepAliveSeconds;
+    uint32_t lastActivityAt;
     uint16_t qos1Ids[MaxInflight];
     uint8_t qos1Cursor;
     Subscription subscriptions[MaxSubscriptions];
     Outgoing outgoing[MaxInflight];
     IncomingQos2 incomingQos2[MaxInflight];
+    uint16_t pendingRetainedGeneration[MaxRetained];
   } clients_[MaxClients];
   struct Retained {
     bool used;
     uint8_t qos;
+    uint16_t generation;
     char topic[TopicBytes];
     uint8_t data[MaxPacket];
     size_t len;
@@ -65,6 +73,7 @@ class FLProgNetworkMqttBrokerEngine {
   void *publishCtx_, *subscribeCtx_;
   void (*publishCb_)(void*,const char*,const uint8_t*,size_t,uint8_t,bool);
   void (*subscribeCb_)(void*,const char*,uint8_t);
+  uint32_t liveDeliveryDrops_;
 
   static bool eq(const char *a, const char *b) { return strcmp(a,b)==0; }
   static size_t encLen(uint8_t *out, size_t n) {
@@ -121,10 +130,12 @@ class FLProgNetworkMqttBrokerEngine {
   void clearSlot(ClientSlot &s) {
     s.used=false; s.connected=false; s.headerSeen=false; s.readingLength=false;
     s.bodyLen=0; s.remaining=0; s.remBytes=0; s.fixed=0; s.nextPacketId=1;
+    s.clientId[0]=0; s.keepAliveSeconds=0; s.lastActivityAt=0;
     s.qos1Cursor=0; memset(s.qos1Ids,0,sizeof(s.qos1Ids));
     memset(s.subscriptions,0,sizeof(s.subscriptions));
     memset(s.outgoing,0,sizeof(s.outgoing));
     memset(s.incomingQos2,0,sizeof(s.incomingQos2));
+    memset(s.pendingRetainedGeneration,0,sizeof(s.pendingRetainedGeneration));
   }
   void disconnect(size_t x) {
     if(x>=MaxClients) return;
@@ -153,11 +164,19 @@ class FLProgNetworkMqttBrokerEngine {
   bool storeRetained(const char *topic, const uint8_t *data, size_t n, uint8_t qos) {
     size_t slot=0;
     for(;slot<MaxRetained;slot++) if(retained_[slot].used && eq(retained_[slot].topic,topic)) break;
-    if(n==0) { if(slot<MaxRetained) retained_[slot].used=false; return true; }
+    if(n==0) {
+      if(slot<MaxRetained) {
+        retained_[slot].used=false;
+        if(++retained_[slot].generation==0) retained_[slot].generation=1;
+      }
+      return true;
+    }
     if(n>MaxPacket || !data) return false;
     if(slot==MaxRetained) for(slot=0;slot<MaxRetained && retained_[slot].used;slot++) {}
     if(slot==MaxRetained) return false;
-    Retained &r=retained_[slot]; r.used=true; r.qos=qos;
+    Retained &r=retained_[slot];
+    if(++r.generation==0) r.generation=1;
+    r.used=true; r.qos=qos;
     strncpy(r.topic,topic,TopicBytes-1); r.topic[TopicBytes-1]=0;
     memcpy(r.data,data,n); r.len=n; return true;
   }
@@ -223,7 +242,26 @@ class FLProgNetworkMqttBrokerEngine {
     bool matched=false; const uint8_t subQos=matchingQos(s,topic,matched);
     if(!matched) return;
     const uint8_t qos=sourceQos<subQos?sourceQos:subQos;
-    (void)queueOutgoing(x,topic,payload,length,qos,retainedFlag);
+    if(!queueOutgoing(x,topic,payload,length,qos,retainedFlag)) liveDeliveryDrops_++;
+  }
+  void servicePendingRetained(size_t x) {
+    if(x>=MaxClients || !clients_[x].used || !clients_[x].connected) return;
+    ClientSlot &s=clients_[x];
+    for(size_t k=0;k<MaxRetained;k++) {
+      const uint16_t pendingGeneration=s.pendingRetainedGeneration[k];
+      if(!pendingGeneration) continue;
+      if(!retained_[k].used || retained_[k].generation!=pendingGeneration) {
+        s.pendingRetainedGeneration[k]=0; continue;
+      }
+      Retained &r=retained_[k]; bool matched=false;
+      uint8_t requested=matchingQos(s,r.topic,matched);
+      if(!matched) { s.pendingRetainedGeneration[k]=0; continue; }
+      const uint8_t qos=r.qos<requested?r.qos:requested;
+      if(qos>0 && freeOutgoing(s)<0) return;
+      if(!queueOutgoing(x,r.topic,r.data,r.len,qos,true)) return;
+      s.pendingRetainedGeneration[k]=0;
+      if(!s.used) return;
+    }
   }
   void broadcast(const char *topic, const uint8_t *payload, size_t length,
                  uint8_t qos, bool retainedFlag) {
@@ -242,11 +280,12 @@ class FLProgNetworkMqttBrokerEngine {
     ClientSlot &s=clients_[x]; size_t i=0;
     char protocol[8]={}, clientId[TopicBytes]={}, user[TopicBytes]={}, pass[TopicBytes]={};
     if(s.connected || !readString(p,n,i,protocol,sizeof(protocol)) || !eq(protocol,"MQTT") || i+4>n) { connack(x,1); return false; }
-    const uint8_t level=p[i++], flags=p[i++]; i+=2;
+    const uint8_t level=p[i++], flags=p[i++];
+    const uint16_t keepAlive=(uint16_t)(((uint16_t)p[i]<<8)|p[i+1]); i+=2;
     if(level!=4 || (flags&1U) || (flags&0x3CU) || !(flags&2U)) { connack(x,1); return false; }
     const bool hasUser=(flags&0x80U)!=0, hasPass=(flags&0x40U)!=0;
     if(hasPass && !hasUser) { connack(x,1); return false; }
-    if(!readString(p,n,i,clientId,sizeof(clientId),true)) { connack(x,2); return false; }
+    if(!readString(p,n,i,clientId,sizeof(clientId)) || clientId[0]==0) { connack(x,2); return false; }
     if(hasUser && !readString(p,n,i,user,sizeof(user),true)) { connack(x,1); return false; }
     if(hasPass && !readString(p,n,i,pass,sizeof(pass),true)) { connack(x,1); return false; }
     if(i!=n) { connack(x,1); return false; }
@@ -254,6 +293,16 @@ class FLProgNetworkMqttBrokerEngine {
        (user_ && strcmp(user,user_)!=0) || (pass_ && strcmp(pass,pass_)!=0)) {
       connack(x,5); return false;
     }
+    for(size_t k=0;k<MaxClients;k++) {
+      if(k!=x && clients_[k].used && clients_[k].connected && eq(clients_[k].clientId,clientId))
+        disconnect(k);
+    }
+    size_t active=0;
+    for(size_t k=0;k<MaxClients;k++) if(k!=x && clients_[k].used && clients_[k].connected) active++;
+    if(active>=clientLimit_) { connack(x,3); return false; }
+    strncpy(s.clientId,clientId,TopicBytes-1); s.clientId[TopicBytes-1]=0;
+    s.keepAliveSeconds=keepAlive;
+    s.lastActivityAt=(uint32_t)FLPROG_MQTT_BROKER_NOW();
     connack(x,0); return s.connected;
   }
   void handleIncomingPublish(size_t x, uint8_t flags, const uint8_t *p, size_t n) {
@@ -306,15 +355,11 @@ class FLProgNetworkMqttBrokerEngine {
       for(size_t k=0;k<MaxRetained;k++) if(retained_[k].used && matches(filter,retained_[k].topic)) replay[k]=true;
     }
     if(!sendPacket(x,0x90,reply,2+count)) return;
-    // MQTT ordering: SUBACK precedes all retained PUBLISH packets.
-    for(size_t k=0;k<MaxRetained;k++) if(replay[k] && retained_[k].used) {
-      uint8_t requested=0;
-      for(size_t j=0;j<MaxSubscriptions;j++) if(clients_[x].subscriptions[j].used &&
-          matches(clients_[x].subscriptions[j].filter,retained_[k].topic) &&
-          clients_[x].subscriptions[j].qos>requested) requested=clients_[x].subscriptions[j].qos;
-      const uint8_t q=retained_[k].qos<requested?retained_[k].qos:requested;
-      (void)queueOutgoing(x,retained_[k].topic,retained_[k].data,retained_[k].len,q,true);
-    }
+    // MQTT ordering: SUBACK precedes all retained PUBLISH packets. Keep the
+    // matching slots pending until their QoS in-flight capacity is available.
+    for(size_t k=0;k<MaxRetained;k++) if(replay[k] && retained_[k].used)
+      clients_[x].pendingRetainedGeneration[k]=retained_[k].generation;
+    servicePendingRetained(x);
   }
   void handleUnsubscribe(size_t x, const uint8_t *p, size_t n) {
     if(n<4) { disconnect(x); return; }
@@ -357,6 +402,7 @@ class FLProgNetworkMqttBrokerEngine {
   }
   void handlePacket(size_t x) {
     ClientSlot &s=clients_[x]; const uint8_t type=s.fixed>>4, flags=s.fixed&15;
+    s.lastActivityAt=(uint32_t)FLPROG_MQTT_BROKER_NOW();
     const uint8_t *p=s.rx; const size_t n=s.bodyLen;
     if(type==1) { if(flags!=0) { connack(x,1); return; } (void)handleConnect(x,p,n); return; }
     if(!s.connected) { disconnect(x); return; }
@@ -401,7 +447,8 @@ class FLProgNetworkMqttBrokerEngine {
 public:
   FLProgNetworkMqttBrokerEngine()
       : user_(nullptr), pass_(nullptr), clientLimit_(MaxClients),
-        publishCtx_(nullptr), subscribeCtx_(nullptr), publishCb_(nullptr), subscribeCb_(nullptr) {
+        publishCtx_(nullptr), subscribeCtx_(nullptr), publishCb_(nullptr), subscribeCb_(nullptr),
+        liveDeliveryDrops_(0) {
     for(size_t i=0;i<MaxClients;i++) clearSlot(clients_[i]);
     memset(retained_,0,sizeof(retained_));
   }
@@ -413,13 +460,17 @@ public:
   void reset() {
     for(size_t i=0;i<MaxClients;i++) { if(clients_[i].used) clients_[i].io.stop(); clearSlot(clients_[i]); }
     memset(retained_,0,sizeof(retained_)); clientLimit_=MaxClients; user_=pass_=nullptr;
+    liveDeliveryDrops_=0;
   }
   void onPublish(void(*cb)(void*,const char*,const uint8_t*,size_t,uint8_t,bool), void *ctx=nullptr) { publishCb_=cb; publishCtx_=ctx; }
   void onSubscribe(void(*cb)(void*,const char*,uint8_t), void *ctx=nullptr) { subscribeCb_=cb; subscribeCtx_=ctx; }
   bool addClient(const ClientT &client) {
     size_t count=0; for(size_t i=0;i<MaxClients;i++) if(clients_[i].used) count++;
-    if(count>=clientLimit_) return false;
-    for(size_t i=0;i<MaxClients;i++) if(!clients_[i].used) { clearSlot(clients_[i]); clients_[i].io=client; clients_[i].used=true; return true; }
+    if(count>=MaxClients) return false;
+    for(size_t i=0;i<MaxClients;i++) if(!clients_[i].used) {
+      clearSlot(clients_[i]); clients_[i].io=client; clients_[i].used=true;
+      clients_[i].lastActivityAt=(uint32_t)FLPROG_MQTT_BROKER_NOW(); return true;
+    }
     return false;
   }
   void poll() {
@@ -432,6 +483,16 @@ public:
       while(s.used && budget-- && s.io.available()>0) {
         const int b=s.io.read(); if(b<0) break; consume(i,(uint8_t)b);
       }
+      const uint32_t afterRead=(uint32_t)FLPROG_MQTT_BROKER_NOW();
+      if(s.used && !s.connected &&
+         (uint32_t)(afterRead-s.lastActivityAt)>=FLPROG_MQTT_BROKER_CONNECT_TIMEOUT_MS) {
+        disconnect(i); continue;
+      }
+      if(s.used && s.connected && s.keepAliveSeconds>0 &&
+         (uint32_t)(afterRead-s.lastActivityAt) >= (uint32_t)s.keepAliveSeconds*1500UL) {
+        disconnect(i); continue;
+      }
+      servicePendingRetained(i);
     }
   }
   bool publish(const char *topic, const uint8_t *payload, size_t length,
@@ -445,4 +506,5 @@ public:
   size_t connectedClients() const {
     size_t n=0; for(size_t i=0;i<MaxClients;i++) if(clients_[i].used && clients_[i].connected) n++; return n;
   }
+  uint32_t liveDeliveryDrops() const { return liveDeliveryDrops_; }
 };

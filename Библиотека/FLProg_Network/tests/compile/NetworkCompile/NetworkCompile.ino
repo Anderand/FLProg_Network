@@ -1,5 +1,6 @@
 #include <flprogEthernet.h>
-static_assert(FLPROG_NETWORK_VERSION_DEV == 23, "Expected dev23");
+static_assert(FLPROG_NETWORK_VERSION_DEV >= 27, "Expected FLProg_Network dev.27 or newer");
+static_assert(FLPROG_NETWORK_API_LEVEL == 10006UL, "Generated API level must remain frozen at 10006");
 FLProgWiznetInterface wired(5, 0);
 FLProgOnBoardWifiInterface wifi;
 #if defined(ESP32)

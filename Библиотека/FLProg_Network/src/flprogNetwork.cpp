@@ -240,6 +240,71 @@ const FLProgRmiiTransport &FLProgNetworkInterface::rmiiTransportRef() const
 
 #include <SPI.h>
 
+#if FLPROG_NETWORK_HAS_WIFI && defined(ESP32) && defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+#include <atomic>
+static std::atomic<uint32_t> flprogApJoinEvents(0);
+static std::atomic<uint32_t> flprogApLeaveEvents(0);
+static bool flprogApEventsRegistered = false;
+
+static void flprogNetworkApStationEvent(arduino_event_id_t event)
+{
+    if (event == ARDUINO_EVENT_WIFI_AP_STACONNECTED)
+        flprogApJoinEvents.fetch_add(1, std::memory_order_relaxed);
+    else if (event == ARDUINO_EVENT_WIFI_AP_STADISCONNECTED)
+        flprogApLeaveEvents.fetch_add(1, std::memory_order_relaxed);
+}
+
+static bool flprogEnsureApEvents()
+{
+    if (flprogApEventsRegistered) return true;
+    const wifi_event_id_t eventHandle = WiFi.onEvent(flprogNetworkApStationEvent);
+    if (eventHandle == 0) return false;
+    flprogApEventsRegistered = true;
+    return true;
+}
+#elif FLPROG_NETWORK_HAS_WIFI && defined(ESP8266) && defined(ARDUINO_ESP8266_MAJOR) && ARDUINO_ESP8266_MAJOR >= 3
+#include <atomic>
+static std::atomic<uint32_t> flprogApJoinEvents(0);
+static std::atomic<uint32_t> flprogApLeaveEvents(0);
+static WiFiEventHandler flprogApJoinEventHandle;
+static WiFiEventHandler flprogApLeaveEventHandle;
+
+static bool flprogEnsureApEvents()
+{
+    if (flprogApJoinEventHandle && flprogApLeaveEventHandle) return true;
+    flprogApJoinEventHandle = WiFi.onSoftAPModeStationConnected(
+        [](const WiFiEventSoftAPModeStationConnected &) {
+            flprogApJoinEvents.store(
+                flprogApJoinEvents.load(std::memory_order_relaxed) + 1,
+                std::memory_order_relaxed);
+        });
+    flprogApLeaveEventHandle = WiFi.onSoftAPModeStationDisconnected(
+        [](const WiFiEventSoftAPModeStationDisconnected &) {
+            flprogApLeaveEvents.store(
+                flprogApLeaveEvents.load(std::memory_order_relaxed) + 1,
+                std::memory_order_relaxed);
+        });
+    return flprogApJoinEventHandle && flprogApLeaveEventHandle;
+}
+#else
+static bool flprogEnsureApEvents() { return false; }
+#endif
+
+#if (FLPROG_NETWORK_HAS_WIFI && defined(ESP32) && defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3) || \
+    (FLPROG_NETWORK_HAS_WIFI && defined(ESP8266) && defined(ARDUINO_ESP8266_MAJOR) && ARDUINO_ESP8266_MAJOR >= 3)
+static uint32_t flprogApJoinEventCount()
+{
+    return flprogApJoinEvents.load(std::memory_order_relaxed);
+}
+static uint32_t flprogApLeaveEventCount()
+{
+    return flprogApLeaveEvents.load(std::memory_order_relaxed);
+}
+#else
+static uint32_t flprogApJoinEventCount() { return 0; }
+static uint32_t flprogApLeaveEventCount() { return 0; }
+#endif
+
 // AVR 1.8.x can put this archive before later Modbus translation units. Keep
 // the legacy TCP client archive member reachable when the network interface
 // member is selected by an earlier sketch reference. LTO removes this empty
@@ -2518,6 +2583,9 @@ void FLProgNetworkInterface::startAccessPoint()
     }
 
     const char *password = _apPassword.length() == 0 ? nullptr : _apPassword.c_str();
+    const bool apEventsAvailable = flprogEnsureApEvents();
+    const uint32_t joinEventBaseline = flprogApJoinEventCount();
+    const uint32_t leaveEventBaseline = flprogApLeaveEventCount();
     _apStarted = WiFi.softAP(
         _apSsid.c_str(),
         password,
@@ -2531,11 +2599,16 @@ void FLProgNetworkInterface::startAccessPoint()
     {
         _apStarted = false;
         _apReady = false;
+        _apEventTelemetryEnabled = false;
         _apLastError = FLPROG_WIFI_AP_ERROR_START_FAILED;
         _apFailureCount++;
         _wifiEvents |= FLPROG_WIFI_EVENT_AP_FAILED;
         return;
     }
+
+    _apEventTelemetryEnabled = apEventsAvailable;
+    _apJoinEventSeen = joinEventBaseline;
+    _apLeaveEventSeen = leaveEventBaseline;
 
     _apConfigBlocked = false;
     _apAppliedSsid = _apSsid;
@@ -2579,7 +2652,26 @@ void FLProgNetworkInterface::updateWifiExtended()
     }
 
     const uint8_t stations = _apReady ? WiFi.softAPgetStationNum() : 0;
-    if (stations > _apStationCount)
+    if (_apEventTelemetryEnabled)
+    {
+        const uint32_t joins = flprogApJoinEventCount();
+        const uint32_t leaves = flprogApLeaveEventCount();
+        const uint32_t joinDelta = joins - _apJoinEventSeen;
+        const uint32_t leaveDelta = leaves - _apLeaveEventSeen;
+        if (joinDelta != 0)
+        {
+            _wifiEvents |= FLPROG_WIFI_EVENT_AP_CLIENT_JOINED;
+            _apClientJoinCount += joinDelta;
+        }
+        if (leaveDelta != 0)
+        {
+            _wifiEvents |= FLPROG_WIFI_EVENT_AP_CLIENT_LEFT;
+            _apClientLeaveCount += leaveDelta;
+        }
+        _apJoinEventSeen = joins;
+        _apLeaveEventSeen = leaves;
+    }
+    else if (stations > _apStationCount)
     {
         _wifiEvents |= FLPROG_WIFI_EVENT_AP_CLIENT_JOINED;
         _apClientJoinCount += (uint32_t)(stations - _apStationCount);
@@ -2590,6 +2682,10 @@ void FLProgNetworkInterface::updateWifiExtended()
         _apClientLeaveCount += (uint32_t)(_apStationCount - stations);
     }
     _apStationCount = stations;
+    if (!_apReady && !_apStarted)
+    {
+        _apEventTelemetryEnabled = false;
+    }
 
     if (_wifiScanCancelRequest)
     {
@@ -2742,7 +2838,11 @@ void FLProgNetworkInterface::startEthernet()
     {
         wiznetDhcpRef().setAcquireTimeout(_dhcpTimeout);
         wiznetDhcpRef().setResponseTimeout(_responseDhcpTimeout);
-        wiznetDhcpRef().begin(*this);
+        if (!wiznetDhcpRef().begin(*this))
+        {
+            _error = FLPROG_NETWORK_ETHERNET_DHCP_ERROR;
+            return;
+        }
         _error = FLPROG_NETWORK_NOT_ERROR;
         return;
     }

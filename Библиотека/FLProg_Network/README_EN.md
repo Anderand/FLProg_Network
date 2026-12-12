@@ -1,10 +1,14 @@
-# FLProg_Network dev.25
+# FLProg_Network dev.28 · R2
+
+[Phone test sketch](examples/PhoneWebTest/PhoneWebTest.ino) for ESP32-C3 and ESP32-S3. The test uses a local Wi-Fi access point. The browser checks HTTP while a WebSocket stays open, then reconnects.
+
+See the [dev.28 verification report in Russian](docs/CURRENT_RELEASE_STATUS_RU.md) and the [WebSocket example](examples/WebSocket_Echo/WebSocket_Echo.ino). WebSocket is opt-in. Existing FLProg pages continue to use HTTP.
 
 dev.25 enables concurrent Wi-Fi client and SoftAP operation on RP boards with a CYW43 module. The library TCP/HTTP server can accept requests through both interfaces. Tested on Raspberry Pi Pico W with STA connectivity and HTTP access through the access point.
 
 The experimental MQTT broker remains a separate prototype and is not connected to standard FLProg block generation. Its limits are documented in [MQTT_BROKER_SERVICE_DEV23_RU.md](docs/MQTT_BROKER_SERVICE_DEV23_RU.md).
 
-Release snapshot date: 2026-09-27.
+## Earlier release notes and checks
 
 The library provides a common transport/network-manager layer for generated
 FLProg projects with Wi-Fi STA/AP, W5500 and RMII. API level: `10006`.

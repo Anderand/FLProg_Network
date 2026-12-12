@@ -25,11 +25,196 @@
 #include <stdio.h>
 #include <string.h>
 
+namespace
+{
+static const uint8_t WS_HANDLER_METHOD = 254U;
+static const uint8_t WS_STATE_CONNECTED = 2U;
+static const uint8_t WS_STATE_CLOSING = 3U;
+
+void webSocketRouteMarker(FLProgNetworkHttpServer *) {}
+
+bool wsTokenEquals(const char *begin, size_t length, const char *token)
+{
+    while (length && (*begin == ' ' || *begin == '\t')) { ++begin; --length; }
+    while (length && (begin[length - 1] == ' ' || begin[length - 1] == '\t')) --length;
+    const size_t tokenLength = strlen(token);
+    if (length != tokenLength) return false;
+    for (size_t i = 0; i < length; ++i)
+    {
+        char a = begin[i];
+        char b = token[i];
+        if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+        if (a != b) return false;
+    }
+    return true;
+}
+
+bool wsHasToken(const char *value, const char *token)
+{
+    if (value == nullptr) return false;
+    const char *cursor = value;
+    while (*cursor)
+    {
+        const char *end = strchr(cursor, ',');
+        if (end == nullptr) end = cursor + strlen(cursor);
+        if (wsTokenEquals(cursor, (size_t)(end - cursor), token)) return true;
+        if (*end == 0) break;
+        cursor = end + 1;
+    }
+    return false;
+}
+
+int wsBase64Value(char c)
+{
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '+') return 62;
+    if (c == '/') return 63;
+    return -1;
+}
+
+bool wsValidKey(const char *key)
+{
+    if (key == nullptr || strlen(key) != 24 || key[22] != '=' || key[23] != '=') return false;
+    uint8_t decoded = 0;
+    uint32_t bits = 0;
+    uint8_t bitCount = 0;
+    for (size_t i = 0; i < 22; ++i)
+    {
+        const int value = wsBase64Value(key[i]);
+        if (value < 0) return false;
+        bits = (bits << 6) | (uint32_t)value;
+        bitCount = (uint8_t)(bitCount + 6);
+        if (bitCount >= 8)
+        {
+            bitCount = (uint8_t)(bitCount - 8);
+            ++decoded;
+            bits &= bitCount == 0 ? 0U : ((1UL << bitCount) - 1UL);
+        }
+    }
+    return decoded == 16 && bitCount == 4 && bits == 0;
+}
+
+void wsSha1(const uint8_t *data, size_t length, uint8_t digest[20])
+{
+    uint32_t h0 = 0x67452301UL, h1 = 0xEFCDAB89UL, h2 = 0x98BADCFEUL;
+    uint32_t h3 = 0x10325476UL, h4 = 0xC3D2E1F0UL;
+    uint8_t block[64];
+    const size_t padded = ((length + 1U + 8U + 63U) / 64U) * 64U;
+    const uint64_t bitLength = (uint64_t)length * 8U;
+    for (size_t offset = 0; offset < padded; offset += 64)
+    {
+        memset(block, 0, sizeof(block));
+        for (size_t i = 0; i < 64 && offset + i < length; ++i) block[i] = data[offset + i];
+        if (offset <= length && length < offset + 64) block[length - offset] = 0x80;
+        if (offset + 64 == padded)
+            for (uint8_t i = 0; i < 8; ++i)
+                block[56 + i] = (uint8_t)(bitLength >> (56U - 8U * i));
+        uint32_t w[16];
+        for (uint8_t i = 0; i < 16; ++i)
+        {
+            const uint8_t p = (uint8_t)(i * 4U);
+            w[i] = ((uint32_t)block[p] << 24) | ((uint32_t)block[p + 1] << 16) |
+                   ((uint32_t)block[p + 2] << 8) | (uint32_t)block[p + 3];
+        }
+        uint32_t a = h0, b = h1, c = h2, d = h3, e = h4;
+        for (uint8_t i = 0; i < 80; ++i)
+        {
+            uint32_t word;
+            if (i < 16)
+            {
+                word = w[i];
+            }
+            else
+            {
+                const uint8_t index = i & 15U;
+                const uint32_t x = w[(i - 3U) & 15U] ^ w[(i - 8U) & 15U] ^
+                                   w[(i - 14U) & 15U] ^ w[index];
+                word = (x << 1) | (x >> 31);
+                w[index] = word;
+            }
+            uint32_t f, k;
+            if (i < 20) { f = (b & c) | ((~b) & d); k = 0x5A827999UL; }
+            else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1UL; }
+            else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDCUL; }
+            else { f = b ^ c ^ d; k = 0xCA62C1D6UL; }
+            const uint32_t temp = ((a << 5) | (a >> 27)) + f + e + k + word;
+            e = d; d = c; c = (b << 30) | (b >> 2); b = a; a = temp;
+        }
+        h0 += a; h1 += b; h2 += c; h3 += d; h4 += e;
+    }
+    const uint32_t words[5] = {h0, h1, h2, h3, h4};
+    for (uint8_t i = 0; i < 5; ++i)
+        for (uint8_t j = 0; j < 4; ++j)
+            digest[i * 4U + j] = (uint8_t)(words[i] >> (24U - 8U * j));
+}
+
+void wsBase64Encode20(const uint8_t input[20], char output[29])
+{
+    static const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    size_t out = 0;
+    for (size_t i = 0; i < 20; i += 3)
+    {
+        const uint32_t a = input[i];
+        const uint32_t b = i + 1 < 20 ? input[i + 1] : 0;
+        const uint32_t c = i + 2 < 20 ? input[i + 2] : 0;
+        const uint32_t value = (a << 16) | (b << 8) | c;
+        output[out++] = alphabet[(value >> 18) & 63U];
+        output[out++] = alphabet[(value >> 12) & 63U];
+        output[out++] = i + 1 < 20 ? alphabet[(value >> 6) & 63U] : '=';
+        output[out++] = i + 2 < 20 ? alphabet[value & 63U] : '=';
+    }
+    output[out] = 0;
+}
+
+bool wsValidUtf8(const uint8_t *data, uint16_t length)
+{
+    uint16_t i = 0;
+    while (i < length)
+    {
+        const uint8_t c = data[i++];
+        if (c < 0x80) continue;
+        uint8_t need;
+        uint32_t code;
+        if (c >= 0xC2 && c <= 0xDF) { need = 1; code = c & 0x1FU; }
+        else if (c >= 0xE0 && c <= 0xEF) { need = 2; code = c & 0x0FU; }
+        else if (c >= 0xF0 && c <= 0xF4) { need = 3; code = c & 0x07U; }
+        else return false;
+        if ((uint16_t)(length - i) < need) return false;
+        for (uint8_t n = 0; n < need; ++n)
+        {
+            const uint8_t x = data[i++];
+            if ((x & 0xC0U) != 0x80U) return false;
+            code = (code << 6) | (x & 0x3FU);
+        }
+        if ((need == 1 && code < 0x80) || (need == 2 && code < 0x800) ||
+            (need == 3 && code < 0x10000) || code > 0x10FFFF ||
+            (code >= 0xD800 && code <= 0xDFFF)) return false;
+    }
+    return true;
+}
+
+bool wsValidCloseCode(uint16_t code)
+{
+    if (code < 1000 || code >= 5000 || code == 1004 || code == 1005 ||
+        code == 1006 || code == 1015) return false;
+    return code < 1016 || code >= 3000;
+}
+}
+
 FLProgNetworkHttpServer *FLProgNetworkHttpServer::_legacyGroupMasters[4] = {nullptr, nullptr, nullptr, nullptr};
 
 FLProgNetworkHttpServer::FLProgNetworkHttpServer()
-    : _handlerCount(0),
+    : _handlers(nullptr),
+      _handlerCapacity(0),
+      _registrationError(FLPROG_HTTP_SERVER_REGISTER_OK),
+      _handlerCount(0),
       _notFoundCallback(nullptr),
+      _webSocketCallback(nullptr),
+      _webSocketRequestValidator(nullptr),
+      _nextWebSocketSession(0),
       _running(false),
       _route(0),
       _port(80),
@@ -52,8 +237,14 @@ FLProgNetworkHttpServer::FLProgNetworkHttpServer()
       _legacyNetwork(nullptr),
       _legacyAutoStart(false),
       _browserHeaderCompatibility(false),
+      _webSocketCallbackDepth(0),
+      _clearHandlersPending(false),
+      _clearingHandlers(false),
+      _deferredEndPending(false),
+      _ending(false),
       _legacyGroupMaster(nullptr),
       _legacyGroupAttached(false),
+      _legacyGroupEpoch(0),
       _legacySecondaryTcpServer(nullptr),
       _legacySecondaryRoute(FLPROG_NETWORK_ROUTE_DEFAULT),
       _sharedListenerCount(0),
@@ -116,16 +307,74 @@ FLProgNetworkHttpServer::~FLProgNetworkHttpServer()
     delete[] _clients;
     _clients = nullptr;
     _clientCapacity = 0;
+    delete[] _handlers;
+    _handlers = nullptr;
+    _handlerCapacity = 0;
 }
 
 void FLProgNetworkHttpServer::poolLegacyGroupFollower()
 {
     if (_legacyGroupMaster == nullptr || _legacyNetwork == nullptr) return;
 
+    if (_legacyGroupEpoch != _legacyGroupMaster->_legacyGroupEpoch)
+    {
+        _legacyGroupAttached = 0;
+        _legacyGroupEpoch = _legacyGroupMaster->_legacyGroupEpoch;
+    }
+
+    // The first constructed object may be unavailable while a later W5500
+    // interface is already ready. Let that follower provide the initial
+    // listener; handlers and route ownership still live on the master.
+    if (!_legacyGroupMaster->_running)
+    {
+        uint8_t route = FLPROG_NETWORK_ROUTE_DEFAULT;
+        bool ready = false;
+        const uint8_t mode = _legacyNetwork->networkMode();
+        if (mode == FLPROG_NETWORK_MODE_WIFI)
+        {
+            ready = _legacyNetwork->wifiIsReady() || _legacyNetwork->accessPointIsReady();
+            route = _legacyNetwork->wifiIsReady()
+                ? FLPROG_NETWORK_ROUTE_WIFI : FLPROG_NETWORK_ROUTE_WIFI_AP;
+        }
+        else if (mode == FLPROG_NETWORK_MODE_ETHERNET)
+        {
+            ready = _legacyNetwork->isReady();
+            route = FLPROG_NETWORK_ROUTE_ETHERNET;
+        }
+        if (ready && _legacyGroupMaster->begin(*_legacyNetwork, _legacyGroupMaster->_port, route, 1))
+        {
+            _legacyGroupEpoch = _legacyGroupMaster->_legacyGroupEpoch;
+            _legacyGroupAttached |= mode == FLPROG_NETWORK_MODE_WIFI
+                ? (route == FLPROG_NETWORK_ROUTE_WIFI ? 0x01 : 0x02) : 0x01;
+        }
+    }
+
     // The primary object starts on its own interface. Followers only add an
     // interface once it is actually ready, so an absent Wi-Fi module never
     // blocks working W5500 listeners.
     if (!_legacyGroupMaster->_running) return;
+
+    // If the follower supplied the first ready interface, attach the original
+    // master's interface later when it becomes ready. Track these bits on the
+    // master so the same W5500/STA/AP listener is never added twice.
+    FLProgNetworkInterface *original = _legacyGroupMaster->_legacyNetwork;
+    if (original != nullptr && _legacyGroupMaster->serviceNetwork() != original)
+    {
+        const uint8_t originalMode = original->networkMode();
+        if (originalMode == FLPROG_NETWORK_MODE_WIFI)
+        {
+            if (!(_legacyGroupMaster->_legacyGroupAttached & 0x01) && original->wifiIsReady() &&
+                _legacyGroupMaster->addSharedListener(*original, FLPROG_NETWORK_ROUTE_WIFI))
+                _legacyGroupMaster->_legacyGroupAttached |= 0x01;
+            if (!(_legacyGroupMaster->_legacyGroupAttached & 0x02) && original->accessPointIsReady() &&
+                _legacyGroupMaster->addSharedListener(*original, FLPROG_NETWORK_ROUTE_WIFI_AP))
+                _legacyGroupMaster->_legacyGroupAttached |= 0x02;
+        }
+        else if (originalMode == FLPROG_NETWORK_MODE_ETHERNET && original->isReady() &&
+                 !(_legacyGroupMaster->_legacyGroupAttached & 0x01) &&
+                 _legacyGroupMaster->addSharedListener(*original, FLPROG_NETWORK_ROUTE_ETHERNET))
+            _legacyGroupMaster->_legacyGroupAttached |= 0x01;
+    }
 
     const uint8_t mode = _legacyNetwork->networkMode();
     if (mode == FLPROG_NETWORK_MODE_WIFI)
@@ -153,7 +402,7 @@ void FLProgNetworkHttpServer::poolLegacyGroupFollower()
 bool FLProgNetworkHttpServer::ensureContextCapacity(uint8_t required)
 {
     if (required == 0 || required > FLPROG_HTTP_SERVER_MAX_CLIENTS) return false;
-    if (_clients != nullptr && _clientCapacity >= required) return true;
+    if (_clients != nullptr && _clientCapacity == required) return true;
 
     ClientContext *replacement = new (std::nothrow) ClientContext[required];
     if (replacement == nullptr) return false;
@@ -265,11 +514,18 @@ bool FLProgNetworkHttpServer::begin(
 
     _route = routeValue;
     _port = portValue;
-    _maxClients = maxClientsValue;
+    const uint8_t requiredClients = (_webSocketCallback != nullptr && maxClientsValue == 1)
+        ? 2 : maxClientsValue;
+    if (requiredClients > FLPROG_HTTP_SERVER_MAX_CLIENTS)
+    {
+        _error = FLPROG_HTTP_SERVER_ERROR_CONFIG;
+        return false;
+    }
+    _maxClients = requiredClients;
     _events = FLPROG_HTTP_SERVER_EVENT_NONE;
     _error = FLPROG_HTTP_SERVER_ERROR_NONE;
 
-    if (!ensureContextCapacity(maxClientsValue))
+    if (!ensureContextCapacity(requiredClients))
     {
         _error = FLPROG_HTTP_SERVER_ERROR_SERVICE_LIMIT;
         return false;
@@ -277,7 +533,7 @@ bool FLProgNetworkHttpServer::begin(
 
     // Register the TCP server first so its accept/cleanup work runs before the
     // HTTP parser in the same FLProgNetworkInterface::pool() pass.
-    if (!_tcpServer.begin(network, portValue, routeValue, maxClientsValue))
+    if (!_tcpServer.begin(network, portValue, routeValue, requiredClients))
     {
         _error = FLPROG_HTTP_SERVER_ERROR_TCP_SERVER;
         return false;
@@ -291,6 +547,7 @@ bool FLProgNetworkHttpServer::begin(
 
     for (uint8_t i = 0; i < _clientCapacity; ++i)
     {
+        notifyWebSocketDisconnect(i, _clients[i]);
         resetContext(_clients[i], false);
     }
     _running = true;
@@ -303,7 +560,7 @@ bool FLProgNetworkHttpServer::addSharedListener(
 {
     // This is intentionally an opt-in low-level extension. Generated legacy
     // code continues to use its one source interface unchanged.
-    if (!_running || _maxClients != 1 ||
+    if (!_running ||
         _sharedListenerCount >= FLPROG_HTTP_SERVER_MAX_SHARED_LISTENERS)
     {
         return false;
@@ -315,7 +572,7 @@ bool FLProgNetworkHttpServer::addSharedListener(
         return false;
     }
 
-    if (!listener->beginChild(network, _port, routeValue, 1))
+    if (!listener->beginChild(network, _port, routeValue, _maxClients))
     {
         delete listener;
         return false;
@@ -351,6 +608,15 @@ uint8_t FLProgNetworkHttpServer::sharedListenerLastWiznetCloseEvent(uint8_t inde
 
 void FLProgNetworkHttpServer::end()
 {
+    if (_webSocketCallbackDepth != 0 || _ending)
+    {
+        _deferredEndPending = true;
+        return;
+    }
+    _ending = true;
+    _deferredEndPending = false;
+    ++_legacyGroupEpoch;
+    if (_legacyGroupEpoch == 0) ++_legacyGroupEpoch;
     _running = false;
     _currentSlot = -1;
     _legacySharedContextOwner = 0;
@@ -358,6 +624,10 @@ void FLProgNetworkHttpServer::end()
     _legacyDirectClient = nullptr;
     _legacyDirectResponse = false;
     _legacyDirectFailed = false;
+    // Notify while every listener pointer is still alive. Callbacks may call
+    // clearHandlers(); teardown detaches owner pointers only after callbacks.
+    for (uint8_t i = 0; i < _clientCapacity; ++i)
+        notifyWebSocketDisconnect(i, _clients[i]);
     detach();
     _tcpServer.end();
     if (_legacySecondaryTcpServer != nullptr)
@@ -376,17 +646,59 @@ void FLProgNetworkHttpServer::end()
         }
     }
     _sharedListenerCount = 0;
+    _legacyGroupAttached = 0;
     _legacySecondaryRoute = FLPROG_NETWORK_ROUTE_DEFAULT;
     for (uint8_t i = 0; i < _clientCapacity; ++i)
     {
         resetContext(_clients[i], false);
     }
+    _ending = false;
+    _deferredEndPending = false;
 }
 
 void FLProgNetworkHttpServer::clearHandlers()
 {
+    if (_legacyGroupMaster != nullptr)
+    {
+        _legacyGroupMaster->clearHandlers();
+        _registrationError = _legacyGroupMaster->registrationError();
+        return;
+    }
+    if (_webSocketCallbackDepth != 0 || _clearingHandlers)
+    {
+        _clearHandlersPending = true;
+        return;
+    }
+    clearHandlersNow();
+}
+
+void FLProgNetworkHttpServer::clearHandlersNow()
+{
+    if (_clearingHandlers) return;
+    _clearingHandlers = true;
+    _clearHandlersPending = false;
+    if (_clients != nullptr)
+    {
+        for (uint8_t i = 0; i < _clientCapacity; ++i)
+        {
+            ClientContext &ctx = _clients[i];
+            notifyWebSocketDisconnect(i, ctx);
+            if (ctx.used && (ctx.state == FLPROG_HTTP_SERVER_STATE_WEBSOCKET || ctx.websocketUpgradePending))
+            {
+                FLProgNetworkTcpServer *owner = ctx.ownerServer != nullptr ? ctx.ownerServer : &_tcpServer;
+                const uint8_t ownerSlot = ctx.ownerServer != nullptr ? ctx.ownerSlot : i;
+                FLProgNetworkTcpServerClient *client = owner->client(ownerSlot);
+                if (client != nullptr) client->stop();
+                resetContext(ctx, false);
+            }
+        }
+    }
     _handlerCount = 0;
     _notFoundCallback = nullptr;
+    _webSocketCallback = nullptr;
+    _webSocketRequestValidator = nullptr;
+    _clearingHandlers = false;
+    _clearHandlersPending = false;
 }
 
 bool FLProgNetworkHttpServer::addHandler(
@@ -394,8 +706,15 @@ bool FLProgNetworkHttpServer::addHandler(
     FLProgNetworkHttpServerCallback callback,
     uint8_t methodValue)
 {
-    if (callback == nullptr || _handlerCount >= FLPROG_HTTP_SERVER_MAX_HANDLERS)
+    if (_legacyGroupMaster != nullptr)
     {
+        const bool result = _legacyGroupMaster->addHandler(uriValue, callback, methodValue);
+        _registrationError = _legacyGroupMaster->registrationError();
+        return result;
+    }
+    if (callback == nullptr)
+    {
+        _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID;
         return false;
     }
     if (uriValue == nullptr) uriValue = "";
@@ -406,21 +725,57 @@ bool FLProgNetworkHttpServer::addHandler(
     }
     else if (uriValue[0] == '/')
     {
-        if (strlen(uriValue) > FLPROG_HTTP_SERVER_MAX_URI_LENGTH) return false;
+        if (strlen(uriValue) > FLPROG_HTTP_SERVER_MAX_URI_LENGTH)
+        { _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID; return false; }
         copyBounded(normalized, sizeof(normalized), uriValue);
     }
     else
     {
         const size_t length = strlen(uriValue);
-        if (length + 1 > FLPROG_HTTP_SERVER_MAX_URI_LENGTH) return false;
+        if (length + 1 > FLPROG_HTTP_SERVER_MAX_URI_LENGTH)
+        { _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID; return false; }
         normalized[0] = '/';
         memcpy(normalized + 1, uriValue, length + 1);
+    }
+
+    // Repeated legacy route declarations across STA/AP/W5500 objects are
+    // idempotent. Dispatch historically selected the first matching handler.
+    for (uint8_t i = 0; i < _handlerCount; ++i)
+    {
+        if (_handlers[i].method == methodValue && equalsIgnoreCase(_handlers[i].uri, normalized))
+        {
+            _registrationError = FLPROG_HTTP_SERVER_REGISTER_OK;
+            return true;
+        }
+    }
+    if (_handlerCount >= FLPROG_HTTP_SERVER_MAX_HANDLERS)
+    {
+        _registrationError = FLPROG_HTTP_SERVER_REGISTER_CAPACITY;
+        return false;
+    }
+    if (_handlerCount >= _handlerCapacity)
+    {
+        uint16_t requested = _handlerCapacity == 0 ? 2U : (uint16_t)_handlerCapacity * 2U;
+        if (requested > FLPROG_HTTP_SERVER_MAX_HANDLERS) requested = FLPROG_HTTP_SERVER_MAX_HANDLERS;
+        if (requested > 255U) requested = 255U;
+        const uint8_t capacity = (uint8_t)requested;
+        Handler *replacement = new (std::nothrow) Handler[capacity];
+        if (replacement == nullptr)
+        {
+            _registrationError = FLPROG_HTTP_SERVER_REGISTER_MEMORY;
+            return false;
+        }
+        for (uint8_t i = 0; i < _handlerCount; ++i) replacement[i] = _handlers[i];
+        delete[] _handlers;
+        _handlers = replacement;
+        _handlerCapacity = capacity;
     }
 
     Handler &handler = _handlers[_handlerCount++];
     copyBounded(handler.uri, sizeof(handler.uri), normalized);
     handler.method = methodValue;
     handler.callback = callback;
+    _registrationError = FLPROG_HTTP_SERVER_REGISTER_OK;
     return true;
 }
 
@@ -430,12 +785,226 @@ bool FLProgNetworkHttpServer::addHandler(
     const char *methodValue)
 {
     const uint8_t code = getHttpMethodCode(methodValue);
-    if (code == FLPROG_WEB_SERVER_UNKNOWN) return false;
+    if (code == FLPROG_WEB_SERVER_UNKNOWN)
+    {
+        _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID;
+        return false;
+    }
     return addHandler(uriValue, callback, code);
+}
+
+bool FLProgNetworkHttpServer::addWebSocketHandler(
+    const char *uriValue,
+    FLProgNetworkWebSocketCallback callback)
+{
+    if (_legacyGroupMaster != nullptr)
+    {
+        const bool result = _legacyGroupMaster->addWebSocketHandler(uriValue, callback);
+        _registrationError = _legacyGroupMaster->registrationError();
+        return result;
+    }
+#if !FLPROG_HTTP_SERVER_ENABLE_WEBSOCKET
+    (void)uriValue; (void)callback;
+    _registrationError = FLPROG_HTTP_SERVER_REGISTER_WEBSOCKET_UNAVAILABLE;
+    return false;
+#else
+#if FLPROG_HTTP_SERVER_MAX_CLIENTS < 2
+    (void)uriValue; (void)callback;
+    _registrationError = FLPROG_HTTP_SERVER_REGISTER_WEBSOCKET_UNAVAILABLE;
+    return false;
+#endif
+#if FLPROG_HTTP_SERVER_MAX_HEADERS < 4
+    (void)uriValue; (void)callback;
+    _registrationError = FLPROG_HTTP_SERVER_REGISTER_WEBSOCKET_UNAVAILABLE;
+    return false;
+#endif
+    if (callback == nullptr)
+    { _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID; return false; }
+    if (_webSocketCallback != nullptr)
+    {
+        if (uriValue == nullptr) uriValue = "";
+        char normalized[FLPROG_HTTP_SERVER_MAX_URI_LENGTH + 1];
+        if (uriValue[0] == 0) copyBounded(normalized, sizeof(normalized), "/");
+        else if (uriValue[0] == '/')
+        {
+            if (strlen(uriValue) > FLPROG_HTTP_SERVER_MAX_URI_LENGTH)
+            { _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID; return false; }
+            copyBounded(normalized, sizeof(normalized), uriValue);
+        }
+        else
+        {
+            const size_t length = strlen(uriValue);
+            if (length + 1 > FLPROG_HTTP_SERVER_MAX_URI_LENGTH)
+            { _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID; return false; }
+            normalized[0] = '/';
+            memcpy(normalized + 1, uriValue, length + 1);
+        }
+        for (uint8_t i = 0; i < _handlerCount; ++i)
+        {
+            if (_handlers[i].method == WS_HANDLER_METHOD &&
+                equalsIgnoreCase(_handlers[i].uri, normalized))
+            { _registrationError = FLPROG_HTTP_SERVER_REGISTER_OK; return true; }
+        }
+        _registrationError = FLPROG_HTTP_SERVER_REGISTER_INVALID;
+        return false;
+    }
+    if (_running && _clientCapacity < 2)
+    { _registrationError = FLPROG_HTTP_SERVER_REGISTER_WEBSOCKET_UNAVAILABLE; return false; }
+    if (!addHandler(uriValue, webSocketRouteMarker, WS_HANDLER_METHOD)) return false;
+    _webSocketCallback = callback;
+    return true;
+#endif
+}
+
+bool FLProgNetworkHttpServer::isWebSocketRoute(const char *uriValue) const
+{
+    if (_webSocketCallback == nullptr || uriValue == nullptr) return false;
+    for (uint8_t i = 0; i < _handlerCount; ++i)
+    {
+        if (_handlers[i].method == WS_HANDLER_METHOD &&
+            equalsIgnoreCase(_handlers[i].uri, uriValue)) return true;
+    }
+    return false;
+}
+
+bool FLProgNetworkHttpServer::hasWebSocketHeader(
+    const ClientContext &ctx,
+    uint8_t index) const
+{
+    return index < ctx.headerCount && ctx.headers[index].value[0] != 0;
+}
+
+void FLProgNetworkHttpServer::notifyWebSocket(
+    uint32_t sessionId,
+    uint8_t event,
+    const uint8_t *payload,
+    uint16_t length)
+{
+    FLProgNetworkWebSocketCallback callback = _webSocketCallback;
+    if (callback == nullptr) return;
+    ++_webSocketCallbackDepth;
+    callback(this, sessionId, event, payload, length);
+    --_webSocketCallbackDepth;
+    if (_webSocketCallbackDepth == 0 && _clearHandlersPending && !_clearingHandlers)
+        clearHandlersNow();
+}
+
+void FLProgNetworkHttpServer::notifyWebSocketDisconnect(
+    uint8_t clientId,
+    ClientContext &ctx)
+{
+    (void)clientId;
+    if (ctx.state == FLPROG_HTTP_SERVER_STATE_WEBSOCKET &&
+        ctx.websocket.connectedNotified &&
+        !ctx.websocket.disconnectNotified)
+    {
+        ctx.websocket.disconnectNotified = 1;
+        ctx.websocket.phase = WS_STATE_CLOSING;
+        notifyWebSocket(ctx.websocket.sessionId,
+            FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_DISCONNECT, nullptr, 0);
+    }
+}
+
+FLProgNetworkHttpServer::ClientContext *
+FLProgNetworkHttpServer::findWebSocketSession(uint32_t sessionId)
+{
+    if (sessionId == 0 || _clients == nullptr) return nullptr;
+    for (uint8_t i = 0; i < _clientCapacity; ++i)
+    {
+        ClientContext &ctx = _clients[i];
+        if (ctx.state == FLPROG_HTTP_SERVER_STATE_WEBSOCKET &&
+            ctx.websocket.phase == WS_STATE_CONNECTED &&
+            ctx.websocket.sessionId == sessionId) return &ctx;
+    }
+    return nullptr;
+}
+
+bool FLProgNetworkHttpServer::queueWebSocketFrame(
+    ClientContext &ctx,
+    uint8_t opcode,
+    const uint8_t *payload,
+    uint16_t length)
+{
+    const uint16_t payloadLimit = (opcode & 0x08U)
+        ? 125U
+        : (uint16_t)FLPROG_HTTP_SERVER_WEBSOCKET_MAX_MESSAGE_BYTES;
+    if (ctx.responseOffset < ctx.responseLength ||
+        length > payloadLimit ||
+        (length != 0 && payload == nullptr)) return false;
+    uint16_t headerLength = 2;
+    if (length >= 126) headerLength = 4;
+    if ((size_t)headerLength + length > FLPROG_HTTP_SERVER_MAX_RESPONSE_BYTES) return false;
+    uint8_t *output = reinterpret_cast<uint8_t *>(ctx.response);
+    output[0] = (uint8_t)(0x80U | (opcode & 0x0FU));
+    if (length < 126)
+    {
+        output[1] = (uint8_t)length;
+    }
+    else
+    {
+        output[1] = 126;
+        output[2] = (uint8_t)(length >> 8);
+        output[3] = (uint8_t)length;
+    }
+    if (length) memcpy(output + headerLength, payload, length);
+    ctx.responseLength = (uint16_t)(headerLength + length);
+    ctx.responseOffset = 0;
+    ctx.responseStructured = 0;
+    return true;
+}
+
+bool FLProgNetworkHttpServer::sendWebSocketText(
+    uint32_t sessionId,
+    const char *payload,
+    uint16_t length)
+{
+    if (payload == nullptr && length != 0) return false;
+    ClientContext *found = findWebSocketSession(sessionId);
+    if (found == nullptr) return false;
+    ClientContext &ctx = *found;
+    if (payload != nullptr && !wsValidUtf8(reinterpret_cast<const uint8_t *>(payload), length))
+        return false;
+    if (!queueWebSocketFrame(ctx, 1, reinterpret_cast<const uint8_t *>(payload), length)) return false;
+    ctx.lastActivityAt = millis();
+    return true;
+}
+
+bool FLProgNetworkHttpServer::sendWebSocketBinary(
+    uint32_t sessionId,
+    const uint8_t *payload,
+    uint16_t length)
+{
+    ClientContext *found = findWebSocketSession(sessionId);
+    if (found == nullptr) return false;
+    ClientContext &ctx = *found;
+    if (!queueWebSocketFrame(ctx, 2, payload, length)) return false;
+    ctx.lastActivityAt = millis();
+    return true;
+}
+
+bool FLProgNetworkHttpServer::closeWebSocket(uint32_t sessionId, uint16_t code)
+{
+    ClientContext *found = findWebSocketSession(sessionId);
+    if (found == nullptr || !wsValidCloseCode(code)) return false;
+    ClientContext &ctx = *found;
+    const uint8_t payload[2] = {(uint8_t)(code >> 8), (uint8_t)code};
+    if (!queueWebSocketFrame(ctx, 8, payload, sizeof(payload))) return false;
+    ctx.websocket.phase = WS_STATE_CLOSING;
+    ctx.websocket.closeAfterWrite = 2; // drain Close, then wait briefly for peer Close
+    ctx.lastActivityAt = millis();
+    return true;
 }
 
 void FLProgNetworkHttpServer::resetContext(ClientContext &ctx, bool usedValue)
 {
+#if FLPROG_HTTP_SERVER_ENABLE_WEBSOCKET
+    static_assert(sizeof(ClientContext::WebSocketScratch) <= FLPROG_HTTP_SERVER_MAX_REQUEST_LINE + 1,
+                  "WebSocket state must fit the existing HTTP request-line storage");
+    static_assert(FLPROG_HTTP_SERVER_WEBSOCKET_MAX_MESSAGE_BYTES <= FLPROG_HTTP_SERVER_MAX_BODY_BYTES,
+                  "WebSocket message limit must fit the existing HTTP body buffer");
+    static_assert(FLPROG_HTTP_SERVER_WEBSOCKET_MAX_MESSAGE_BYTES + 4U <= FLPROG_HTTP_SERVER_MAX_RESPONSE_BYTES,
+                  "WebSocket frame must fit the existing HTTP response buffer");
+#endif
     memset(&ctx, 0, sizeof(ctx));
     ctx.used = usedValue;
     ctx.state = usedValue ? FLPROG_HTTP_SERVER_STATE_REQUEST_LINE : FLPROG_HTTP_SERVER_STATE_IDLE;
@@ -449,6 +1018,14 @@ void FLProgNetworkHttpServer::resetContext(ClientContext &ctx, bool usedValue)
 
 void FLProgNetworkHttpServer::pool()
 {
+    // Defer end requested by a WebSocket callback until client processing from
+    // the previous pool pass has fully unwound.
+    if (_deferredEndPending && _webSocketCallbackDepth == 0 && !_ending)
+    {
+        _deferredEndPending = false;
+        end();
+        return;
+    }
     if (_legacyGroupMaster != nullptr)
     {
         poolLegacyGroupFollower();
@@ -568,7 +1145,7 @@ void FLProgNetworkHttpServer::pool()
                 // configured TCP port. The listeners are route-fixed, so the local
                 // endpoint is distinguished by interface/IP rather than by port.
                 const uint16_t secondaryPort = _port;
-                if (secondary->beginChild(*_legacyNetwork, secondaryPort, secondaryRoute, 1))
+                if (secondary->beginChild(*_legacyNetwork, secondaryPort, secondaryRoute, _maxClients))
                 {
                     _legacySecondaryTcpServer = secondary;
                     _legacySecondaryRoute = secondaryRoute;
@@ -603,129 +1180,76 @@ void FLProgNetworkHttpServer::pool()
     }
     _skipCounter = 0;
 
-    // In the one-client legacy WebServer path every attached listener uses one
-    // large HTTP parser context. Preserve ownership until the selected client
-    // closes; requests accepted by other listeners wait in their TCP server.
-    const bool legacySharedDual =
-        (_legacySecondaryTcpServer != nullptr || _sharedListenerCount != 0) &&
-        _maxClients == 1 &&
-        _clientCapacity == 1;
-
-    if (legacySharedDual)
+    FLProgNetworkTcpServer *listeners[2 + FLPROG_HTTP_SERVER_MAX_SHARED_LISTENERS];
+    uint8_t listenerClients[2 + FLPROG_HTTP_SERVER_MAX_SHARED_LISTENERS];
+    uint8_t listenerCount = 0;
+    listeners[listenerCount] = &_tcpServer;
+    listenerClients[listenerCount++] = _maxClients;
+    if (_legacySecondaryTcpServer != nullptr)
     {
-        FLProgNetworkTcpServer *listeners[
-            2 + FLPROG_HTTP_SERVER_MAX_SHARED_LISTENERS
-        ];
-        uint8_t listenerCount = 0;
-        listeners[listenerCount++] = &_tcpServer;
-        if (_legacySecondaryTcpServer != nullptr)
-        {
-            listeners[listenerCount++] = _legacySecondaryTcpServer;
-        }
-        for (uint8_t i = 0; i < _sharedListenerCount; ++i)
-        {
-            if (_sharedListeners[i] != nullptr)
-            {
-                listeners[listenerCount++] = _sharedListeners[i];
-            }
-        }
-
-        ClientContext &ctx = _clients[0];
-        FLProgNetworkTcpServerClient *selected = nullptr;
-        if (_legacySharedContextOwner != 0 &&
-            _legacySharedContextOwner <= listenerCount)
-        {
-            selected = listeners[_legacySharedContextOwner - 1]->client(0);
-            if (selected == nullptr || !selected->active())
-            {
-                if (ctx.used)
-                {
-                    resetContext(ctx, false);
-                    _events |= FLPROG_HTTP_SERVER_EVENT_CLIENT_CLOSED;
-                }
-                _legacySharedContextOwner = 0;
-                selected = nullptr;
-            }
-        }
-
-        if (_legacySharedContextOwner == 0)
-        {
-            for (uint8_t i = 0; i < listenerCount; ++i)
-            {
-                FLProgNetworkTcpServerClient *candidate = listeners[i]->client(0);
-                if (candidate != nullptr && candidate->active())
-                {
-                    _legacySharedContextOwner = (uint8_t)(i + 1);
-                    selected = candidate;
-                    resetContext(ctx, true);
-                    break;
-                }
-            }
-        }
-
-        if (selected != nullptr && selected->active())
-        {
-            if (!ctx.used ||
-                selected->rxBytes() < ctx.observedRxBytes ||
-                selected->txBytes() < ctx.observedTxBytes)
-            {
-                resetContext(ctx, true);
-            }
-            updateClient(0, *selected);
-            ctx.observedRxBytes = selected->rxBytes();
-            ctx.observedTxBytes = selected->txBytes();
-        }
-        return;
+        listeners[listenerCount] = _legacySecondaryTcpServer;
+        listenerClients[listenerCount++] = _maxClients;
     }
-
-    // Primary listener contexts occupy [0 .. _maxClients-1].
-    for (uint8_t slot = 0; slot < _maxClients; ++slot)
+    for (uint8_t i = 0; i < _sharedListenerCount; ++i)
     {
-        FLProgNetworkTcpServerClient *client = _tcpServer.client(slot);
-        if (client == nullptr) continue;
-        ClientContext &ctx = _clients[slot];
-
-        if (client->active())
+        if (_sharedListeners[i] != nullptr)
         {
-            if (!ctx.used ||
-                client->rxBytes() < ctx.observedRxBytes ||
-                client->txBytes() < ctx.observedTxBytes)
-            {
-                resetContext(ctx, true);
-            }
-            updateClient(slot, *client);
-            ctx.observedRxBytes = client->rxBytes();
-            ctx.observedTxBytes = client->txBytes();
-        }
-        else if (ctx.used)
-        {
-            resetContext(ctx, false);
-            _events |= FLPROG_HTTP_SERVER_EVENT_CLIENT_CLOSED;
+            listeners[listenerCount] = _sharedListeners[i];
+            listenerClients[listenerCount++] = _maxClients;
         }
     }
 
-    // Legacy AP+STA second listener uses the extra context immediately after
-    // the primary client range. Each TCP server has maxClients=1 in this path.
-    if (_legacySecondaryTcpServer != nullptr && _clientCapacity > _maxClients)
+    bool claimed[FLPROG_HTTP_SERVER_MAX_CLIENTS] = {false};
+    // Release stale ownership first. Timestamp and slot generation together
+    // separate TCP clients that reuse the same listener slot within one tick.
+    for (uint8_t i = 0; i < _clientCapacity; ++i)
     {
-        FLProgNetworkTcpServerClient *client = _legacySecondaryTcpServer->client(0);
-        ClientContext &ctx = _clients[_maxClients];
-        if (client != nullptr && client->active())
+        ClientContext &ctx = _clients[i];
+        if (ctx.ownerServer == nullptr) continue;
+        FLProgNetworkTcpServerClient *client = ctx.ownerServer->client(ctx.ownerSlot);
+        if (client == nullptr || !client->active() || client->acceptedAt() != ctx.observedAcceptedAt ||
+            client->acceptGeneration() != ctx.observedAcceptGeneration)
         {
-            if (!ctx.used ||
-                client->rxBytes() < ctx.observedRxBytes ||
-                client->txBytes() < ctx.observedTxBytes)
-            {
-                resetContext(ctx, true);
-            }
-            updateClient(_maxClients, *client);
-            ctx.observedRxBytes = client->rxBytes();
-            ctx.observedTxBytes = client->txBytes();
-        }
-        else if (ctx.used)
-        {
+            notifyWebSocketDisconnect(i, ctx);
             resetContext(ctx, false);
             _events |= FLPROG_HTTP_SERVER_EVENT_CLIENT_CLOSED;
+        }
+        else claimed[i] = true;
+    }
+
+    for (uint8_t li = 0; li < listenerCount; ++li)
+    {
+        for (uint8_t remoteSlot = 0; remoteSlot < listenerClients[li]; ++remoteSlot)
+        {
+            FLProgNetworkTcpServerClient *client = listeners[li]->client(remoteSlot);
+            if (client == nullptr || !client->active()) continue;
+            int8_t contextIndex = -1;
+            for (uint8_t i = 0; i < _clientCapacity; ++i)
+            {
+                ClientContext &ctx = _clients[i];
+                if (ctx.ownerServer == listeners[li] && ctx.ownerSlot == remoteSlot &&
+                    ctx.observedAcceptedAt == client->acceptedAt() &&
+                    ctx.observedAcceptGeneration == client->acceptGeneration())
+                { contextIndex = (int8_t)i; break; }
+            }
+            if (contextIndex < 0)
+            {
+                for (uint8_t i = 0; i < _clientCapacity; ++i)
+                {
+                    if (!claimed[i]) { contextIndex = (int8_t)i; break; }
+                }
+                if (contextIndex < 0) continue; // no free parser; TCP client waits
+                ClientContext &ctx = _clients[(uint8_t)contextIndex];
+                resetContext(ctx, true);
+                ctx.ownerServer = listeners[li];
+                ctx.ownerSlot = remoteSlot;
+            }
+            const uint8_t contextId = (uint8_t)contextIndex;
+            ClientContext &ctx = _clients[contextId];
+            updateClient(contextId, *client);
+            ctx.observedAcceptedAt = client->acceptedAt();
+            ctx.observedAcceptGeneration = client->acceptGeneration();
+            claimed[contextId] = true;
         }
     }
 }
@@ -735,6 +1259,18 @@ void FLProgNetworkHttpServer::updateClient(
     FLProgNetworkTcpServerClient &client)
 {
     ClientContext &ctx = _clients[slot];
+
+    if (ctx.state == FLPROG_HTTP_SERVER_STATE_WEBSOCKET)
+    {
+#if FLPROG_HTTP_SERVER_ENABLE_WEBSOCKET
+        processWebSocket(slot, client, ctx);
+#else
+        client.stop();
+        notifyWebSocketDisconnect(slot, ctx);
+        ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+#endif
+        return;
+    }
 
     if (ctx.state == FLPROG_HTTP_SERVER_STATE_SENDING)
     {
@@ -969,6 +1505,7 @@ bool FLProgNetworkHttpServer::parseHeaderLine(ClientContext &ctx)
     }
 
     const bool isHost = equalsIgnoreCase(ctx.line, "Host");
+    const bool isOrigin = equalsIgnoreCase(ctx.line, "Origin");
     const bool isContentType = equalsIgnoreCase(ctx.line, "Content-Type");
     const bool isContentLength = equalsIgnoreCase(ctx.line, "Content-Length");
     const bool isTransferEncoding = equalsIgnoreCase(ctx.line, "Transfer-Encoding");
@@ -988,7 +1525,8 @@ bool FLProgNetworkHttpServer::parseHeaderLine(ClientContext &ctx)
     //   * oversized or surplus OPTIONAL headers are ignored, not rejected.
     //
     // Native FLProgNetworkHttpServer mode remains strict and unchanged.
-    if (!_legacyAutoStart && !_browserHeaderCompatibility)
+    const bool webSocketPath = isWebSocketRoute(ctx.uri);
+    if (!webSocketPath && !_legacyAutoStart && !_browserHeaderCompatibility)
     {
         if (keyLength > FLPROG_HTTP_SERVER_MAX_HEADER_KEY_LENGTH ||
             valueLength > FLPROG_HTTP_SERVER_MAX_HEADER_VALUE_LENGTH)
@@ -1007,11 +1545,22 @@ bool FLProgNetworkHttpServer::parseHeaderLine(ClientContext &ctx)
     // legacy header table is already full.
     if (isHost)
     {
+        if (ctx.hostSeen || valueLength > FLPROG_HTTP_SERVER_MAX_HOST_LENGTH)
+        { ctx.error = FLPROG_HTTP_SERVER_ERROR_BAD_HEADER; return false; }
+        ctx.hostSeen = true;
         copyBounded(ctx.host, sizeof(ctx.host), value);
+    }
+    else if (isOrigin && isWebSocketRoute(ctx.uri))
+    {
+        if (ctx.originSeen || valueLength > FLPROG_HTTP_SERVER_MAX_HEADER_VALUE_LENGTH)
+        { ctx.error = FLPROG_HTTP_SERVER_ERROR_BAD_HEADER; return false; }
+        ctx.originSeen = true;
+        copyBounded(ctx.contentType, sizeof(ctx.contentType), value);
     }
     else if (isContentType)
     {
-        copyBounded(ctx.contentType, sizeof(ctx.contentType), value);
+        if (!isWebSocketRoute(ctx.uri) || !ctx.originSeen)
+            copyBounded(ctx.contentType, sizeof(ctx.contentType), value);
     }
     else if (isContentLength)
     {
@@ -1032,6 +1581,37 @@ bool FLProgNetworkHttpServer::parseHeaderLine(ClientContext &ctx)
             ctx.error = FLPROG_HTTP_SERVER_ERROR_UNSUPPORTED_TRANSFER;
             return false;
         }
+    }
+
+    // The registered WebSocket URI owns its small handshake-header set. Keep
+    // those values in the existing bounded header table even if the browser
+    // sends many optional headers; no per-client handshake buffer is added.
+    if (isWebSocketRoute(ctx.uri))
+    {
+        int8_t wsIndex = -1;
+        if (equalsIgnoreCase(ctx.line, "Upgrade")) wsIndex = 0;
+        else if (equalsIgnoreCase(ctx.line, "Connection")) wsIndex = 1;
+        else if (equalsIgnoreCase(ctx.line, "Sec-WebSocket-Key")) wsIndex = 2;
+        else if (equalsIgnoreCase(ctx.line, "Sec-WebSocket-Version")) wsIndex = 3;
+        if (wsIndex >= 0)
+        {
+            FLProgNetworkHttpServerPair &pair = ctx.headers[(uint8_t)wsIndex];
+            if (keyLength > FLPROG_HTTP_SERVER_MAX_HEADER_KEY_LENGTH ||
+                valueLength > FLPROG_HTTP_SERVER_MAX_HEADER_VALUE_LENGTH ||
+                pair.key[0] != 0)
+            {
+                ctx.error = FLPROG_HTTP_SERVER_ERROR_BAD_HEADER;
+                return false;
+            }
+            copyBounded(pair.key, sizeof(pair.key), ctx.line);
+            copyBounded(pair.value, sizeof(pair.value), value);
+            if (ctx.headerCount < (uint8_t)(wsIndex + 1))
+                ctx.headerCount = (uint8_t)(wsIndex + 1);
+        }
+        // The first four header records are reserved for the handshake.
+        // Optional browser headers must never overwrite them, even when the
+        // configured retained-header table is exactly four entries.
+        return true;
     }
 
     // Bounded header retention.
@@ -1078,6 +1658,110 @@ bool FLProgNetworkHttpServer::parseHeaderLine(ClientContext &ctx)
     return true;
 }
 
+bool FLProgNetworkHttpServer::acceptWebSocketUpgrade(
+    uint8_t clientId,
+    ClientContext &ctx)
+{
+#if FLPROG_HTTP_SERVER_ENABLE_WEBSOCKET && FLPROG_HTTP_SERVER_MAX_HEADERS >= 4
+    uint8_t activeWebSockets = 0;
+    for (uint8_t i = 0; i < _clientCapacity; ++i)
+    {
+        if (&_clients[i] == &ctx) continue;
+        if (_clients[i].state == FLPROG_HTTP_SERVER_STATE_WEBSOCKET ||
+            _clients[i].websocketUpgradePending)
+            ++activeWebSockets;
+    }
+    if (_clientCapacity < 2 || activeWebSockets >= (uint8_t)(_clientCapacity - 1U))
+    {
+        queueProtocolError(clientId, ctx, 503, FLPROG_HTTP_SERVER_ERROR_SERVICE_LIMIT);
+        return false;
+    }
+    const char *upgrade = ctx.headers[0].value;
+    const char *connection = ctx.headers[1].value;
+    const char *key = ctx.headers[2].value;
+    const char *version = ctx.headers[3].value;
+    if (ctx.method != FLPROG_WEB_SERVER_GET ||
+        ctx.httpMajor != 1 || ctx.httpMinor < 1 ||
+        !ctx.hostSeen || ctx.host[0] == 0 ||
+        !hasWebSocketHeader(ctx, 1) || !wsHasToken(connection, "upgrade") ||
+        !hasWebSocketHeader(ctx, 2) || !wsValidKey(key) ||
+        ctx.contentLength != 0)
+    {
+        queueProtocolError(clientId, ctx, 400, FLPROG_HTTP_SERVER_ERROR_BAD_HEADER);
+        return false;
+    }
+    if (_webSocketRequestValidator != nullptr &&
+        !_webSocketRequestValidator(this, ctx.host, ctx.originSeen ? ctx.contentType : nullptr))
+    {
+        queueProtocolError(clientId, ctx, 403, FLPROG_HTTP_SERVER_ERROR_BAD_HEADER);
+        return false;
+    }
+    if (!hasWebSocketHeader(ctx, 3) || strcmp(version, "13") != 0)
+    {
+        const int length = snprintf(
+            ctx.response,
+            sizeof(ctx.response),
+            "HTTP/1.1 426 Upgrade Required\r\n"
+            "Connection: close\r\n"
+            "Sec-WebSocket-Version: 13\r\n"
+            "Content-Length: 0\r\n\r\n");
+        if (length <= 0 || (size_t)length > FLPROG_HTTP_SERVER_MAX_RESPONSE_BYTES)
+        {
+            queueProtocolError(clientId, ctx, 400, FLPROG_HTTP_SERVER_ERROR_BAD_HEADER);
+            return false;
+        }
+        ctx.responseLength = (uint16_t)length;
+        ctx.responseOffset = 0;
+        ctx.responseStructured = 0;
+        ctx.lastActivityAt = millis();
+        ctx.state = FLPROG_HTTP_SERVER_STATE_SENDING;
+        return false;
+    }
+    if (!wsHasToken(upgrade, "websocket"))
+    {
+        queueProtocolError(clientId, ctx, 400, FLPROG_HTTP_SERVER_ERROR_BAD_HEADER);
+        return false;
+    }
+
+    char material[61];
+    const size_t keyLength = strlen(key);
+    memcpy(material, key, keyLength);
+    static const char guid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+    memcpy(material + keyLength, guid, sizeof(guid) - 1);
+    uint8_t digest[20];
+    char accept[29];
+    wsSha1(reinterpret_cast<const uint8_t *>(material), keyLength + sizeof(guid) - 1, digest);
+    wsBase64Encode20(digest, accept);
+
+    const int length = snprintf(
+        ctx.response,
+        sizeof(ctx.response),
+        "HTTP/1.1 101 Switching Protocols\r\n"
+        "Upgrade: websocket\r\n"
+        "Connection: Upgrade\r\n"
+        "Sec-WebSocket-Accept: %s\r\n\r\n",
+        accept);
+    if (length <= 0 || (size_t)length > FLPROG_HTTP_SERVER_MAX_RESPONSE_BYTES)
+    {
+        queueProtocolError(clientId, ctx, 500, FLPROG_HTTP_SERVER_ERROR_RESPONSE_TOO_LARGE);
+        return false;
+    }
+    ctx.responseLength = (uint16_t)length;
+    ctx.responseOffset = 0;
+    ctx.responseStructured = 0;
+    ctx.websocketUpgradePending = 1;
+    ctx.lastActivityAt = millis();
+    ctx.state = FLPROG_HTTP_SERVER_STATE_SENDING;
+    ++_requestCount;
+    _events |= FLPROG_HTTP_SERVER_EVENT_REQUEST;
+    return true;
+#else
+    (void)clientId;
+    (void)ctx;
+    return false;
+#endif
+}
+
 bool FLProgNetworkHttpServer::finishHeaders(uint8_t slot, ClientContext &ctx)
 {
     if (ctx.error == FLPROG_HTTP_SERVER_ERROR_UNSUPPORTED_TRANSFER)
@@ -1087,6 +1771,14 @@ bool FLProgNetworkHttpServer::finishHeaders(uint8_t slot, ClientContext &ctx)
         queueProtocolError(slot, ctx, 501, ctx.error);
         return false;
     }
+#if FLPROG_HTTP_SERVER_ENABLE_WEBSOCKET
+    if (isWebSocketRoute(ctx.uri) && FLPROG_HTTP_SERVER_MAX_HEADERS >= 4 && ctx.headers[0].value[0] != 0 &&
+        wsHasToken(ctx.headers[0].value, "websocket"))
+    {
+        if (!acceptWebSocketUpgrade(slot, ctx)) return false;
+        return true;
+    }
+#endif
     if (ctx.contentLength > FLPROG_HTTP_SERVER_MAX_BODY_BYTES)
     {
         _rejectedBodyCount++;
@@ -1266,7 +1958,7 @@ void FLProgNetworkHttpServer::queueProtocolError(
 }
 
 void FLProgNetworkHttpServer::flushResponse(
-    uint8_t,
+    uint8_t slot,
     FLProgNetworkTcpServerClient &client,
     ClientContext &ctx)
 {
@@ -1289,6 +1981,25 @@ void FLProgNetworkHttpServer::flushResponse(
     }
     if (ctx.responseOffset >= ctx.responseLength)
     {
+        if (ctx.websocketUpgradePending)
+        {
+            ++_nextWebSocketSession;
+            if (_nextWebSocketSession == 0) ++_nextWebSocketSession;
+            memset(&ctx.websocket, 0, sizeof(ctx.websocket));
+            ctx.websocket.sessionId = _nextWebSocketSession;
+            ctx.websocket.phase = WS_STATE_CONNECTED;
+            ctx.websocket.connectedNotified = 1;
+            // Do not expose the WebSocket session until the complete 101
+            // handshake has drained to the same accepted TCP client.
+            ctx.responseLength = 0;
+            ctx.responseOffset = 0;
+            ctx.responseStructured = 0;
+            ctx.websocketUpgradePending = 0;
+            ctx.state = FLPROG_HTTP_SERVER_STATE_WEBSOCKET;
+            notifyWebSocket(ctx.websocket.sessionId,
+                FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_CONNECT, nullptr, 0);
+            return;
+        }
         client.stop();
         ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
         _responseCount++;
@@ -1305,6 +2016,422 @@ void FLProgNetworkHttpServer::flushResponse(
     {
         ctx.responseOffset = (uint16_t)(ctx.responseOffset + written);
         ctx.lastActivityAt = millis();
+
+        // On Wi-Fi, request TCP cleanup in the same pass that drains the
+        // final HTTP response bytes. FLProgNetworkInterface::pool() updates
+        // managed sockets before accepting TCP clients; delaying stop() until
+        // the next HTTP pass can leave this slot occupied while a new request
+        // is already waiting in the listener backlog.
+        const uint8_t transportId = client.transportId();
+        const bool wifiTransport =
+            transportId == FLPROG_TRANSPORT_WIFI ||
+            transportId == FLPROG_TRANSPORT_WIFI_AP;
+        const bool responseComplete =
+            ctx.responseOffset >= ctx.responseLength &&
+            (ctx.responseStructured != 2 || ctx.flash.offset >= ctx.flash.length);
+        if (wifiTransport && responseComplete && !ctx.websocketUpgradePending)
+        {
+            client.stop();
+            ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            _responseCount++;
+            _events |= FLPROG_HTTP_SERVER_EVENT_RESPONSE;
+            return;
+        }
+    }
+}
+
+bool FLProgNetworkHttpServer::consumeWebSocketByte(
+    uint8_t clientId,
+    FLProgNetworkTcpServerClient &client,
+    ClientContext &ctx,
+    uint8_t value)
+{
+    (void)client;
+    ClientContext::WebSocketScratch &ws = ctx.websocket;
+    const auto protocolClose = [this, clientId, &client, &ctx](uint16_t code)
+    {
+        const uint8_t closePayload[2] = {(uint8_t)(code >> 8), (uint8_t)code};
+        if (queueWebSocketFrame(ctx, 8, closePayload, sizeof(closePayload)))
+        {
+            ctx.websocket.phase = WS_STATE_CLOSING;
+            ctx.websocket.closeAfterWrite = 1;
+        }
+        else
+        {
+            client.stop();
+            notifyWebSocketDisconnect(clientId, ctx);
+            ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+        }
+    };
+
+    if (ws.headerStep == 0)
+    {
+        if (value & 0x70U) { protocolClose(1002); return false; }
+        ws.fin = (value & 0x80U) != 0;
+        ws.frameOpcode = value & 0x0FU;
+        if (ws.frameOpcode != 0 && ws.frameOpcode != 1 && ws.frameOpcode != 2 &&
+            ws.frameOpcode != 8 && ws.frameOpcode != 9 && ws.frameOpcode != 10)
+        {
+            protocolClose(1002);
+            return false;
+        }
+        ws.headerStep = 1;
+        return true;
+    }
+    if (ws.headerStep == 1)
+    {
+        if ((value & 0x80U) == 0) { protocolClose(1002); return false; }
+        const uint8_t lengthCode = value & 0x7FU;
+        ws.frameLength = 0;
+        ws.frameRead = 0;
+        if (lengthCode < 126)
+        {
+            ws.frameLength = lengthCode;
+            ws.extLengthBytes = 0;
+            ws.headerStep = 3;
+        }
+        else
+        {
+            ws.extLengthBytes = lengthCode == 126 ? 2 : 8;
+            ws.extLengthRead = 0;
+            ws.headerStep = 2;
+        }
+        return true;
+    }
+    if (ws.headerStep == 2)
+    {
+        if (ws.extLengthBytes == 8 && ws.extLengthRead < 6 && value != 0)
+        {
+            protocolClose(1009);
+            return false;
+        }
+        ws.frameLength = (ws.frameLength << 8) | value;
+        ++ws.extLengthRead;
+        if (ws.extLengthRead == ws.extLengthBytes)
+        {
+            if ((ws.extLengthBytes == 2 && ws.frameLength < 126) ||
+                (ws.extLengthBytes == 8 && ws.frameLength < 65536UL))
+            {
+                protocolClose(1002);
+                return false;
+            }
+            ws.headerStep = 3;
+        }
+        return true;
+    }
+    if (ws.headerStep == 3)
+    {
+        ws.mask[ws.maskRead++] = value;
+        if (ws.maskRead == 4)
+        {
+            ws.maskRead = 0;
+            const bool control = (ws.frameOpcode & 0x08U) != 0;
+            if (control)
+            {
+                if (!ws.fin || ws.frameLength > 125 ||
+                ws.frameLength > sizeof(ws.controlPayload))
+                {
+                    protocolClose(1002);
+                    return false;
+                }
+            }
+            else if (ws.frameOpcode == 1 || ws.frameOpcode == 2)
+            {
+                if (ws.fragmented || ws.messageLength != 0)
+                {
+                    protocolClose(1002);
+                    return false;
+                }
+                ws.messageOpcode = ws.frameOpcode;
+            }
+            else if (!ws.fragmented || ws.messageOpcode == 0)
+            {
+                protocolClose(1002);
+                return false;
+            }
+            if (!control &&
+                ws.frameLength > FLPROG_HTTP_SERVER_WEBSOCKET_MAX_MESSAGE_BYTES - ws.messageLength)
+            {
+                protocolClose(1009);
+                return false;
+            }
+            if (ws.frameLength == 0) return finishWebSocketFrame(clientId, client, ctx);
+            ws.headerStep = 4;
+        }
+        return true;
+    }
+    if (ws.headerStep == 4)
+    {
+        const uint8_t decoded = value ^ ws.mask[ws.frameRead & 3U];
+        if ((ws.frameOpcode & 0x08U) != 0)
+            ws.controlPayload[ws.frameRead] = decoded;
+        else
+            ctx.body[ws.messageLength + ws.frameRead] = decoded;
+        ++ws.frameRead;
+        if (ws.frameRead == ws.frameLength)
+            return finishWebSocketFrame(clientId, client, ctx);
+        return true;
+    }
+    protocolClose(1002);
+    return false;
+}
+
+bool FLProgNetworkHttpServer::finishWebSocketFrame(
+    uint8_t clientId,
+    FLProgNetworkTcpServerClient &client,
+    ClientContext &ctx)
+{
+    ClientContext::WebSocketScratch &ws = ctx.websocket;
+    const uint8_t opcode = ws.frameOpcode;
+    const uint32_t length = ws.frameLength;
+    ws.headerStep = 0;
+    ws.frameRead = 0;
+
+    if (opcode == 9)
+    {
+        (void)queueWebSocketFrame(ctx, 10,
+            ws.controlPayload, (uint16_t)length);
+        return true;
+    }
+    if (opcode == 10) return true;
+    if (opcode == 8)
+    {
+        if (length == 1)
+        {
+            const uint8_t closePayload[2] = {0x03, 0xEA}; // 1002 protocol error
+            if (queueWebSocketFrame(ctx, 8, closePayload, sizeof(closePayload)))
+            {
+                ws.phase = WS_STATE_CLOSING;
+                ws.closeAfterWrite = 1;
+            }
+            else
+            {
+                client.stop();
+                notifyWebSocketDisconnect(clientId, ctx);
+                ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            }
+            return false;
+        }
+        if (length >= 2)
+        {
+            const uint8_t *payload = ws.controlPayload;
+            const uint16_t code = (uint16_t)(((uint16_t)payload[0] << 8) | payload[1]);
+            if (!wsValidCloseCode(code))
+            {
+                const uint8_t closePayload[2] = {0x03, 0xEA}; // 1002 invalid status code
+                if (queueWebSocketFrame(ctx, 8, closePayload, sizeof(closePayload)))
+                {
+                    ws.phase = WS_STATE_CLOSING;
+                    ws.closeAfterWrite = 1;
+                }
+                else
+                {
+                    client.stop();
+                    notifyWebSocketDisconnect(clientId, ctx);
+                    ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+                }
+                return false;
+            }
+            if (length > 2 && !wsValidUtf8(payload + 2, (uint16_t)(length - 2)))
+            {
+                const uint8_t closePayload[2] = {0x03, 0xEF}; // 1007 invalid UTF-8 reason
+                if (queueWebSocketFrame(ctx, 8, closePayload, sizeof(closePayload)))
+                {
+                    ws.phase = WS_STATE_CLOSING;
+                    ws.closeAfterWrite = 1;
+                }
+                else
+                {
+                    client.stop();
+                    notifyWebSocketDisconnect(clientId, ctx);
+                    ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+                }
+                return false;
+            }
+        }
+        if (ws.phase == WS_STATE_CLOSING && ws.closeAfterWrite == 0)
+        {
+            client.stop();
+            notifyWebSocketDisconnect(clientId, ctx);
+            ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            return false;
+        }
+        if (queueWebSocketFrame(ctx, 8,
+                ws.controlPayload, (uint16_t)length))
+        {
+            ws.phase = WS_STATE_CLOSING;
+            ws.closeAfterWrite = 1;
+        }
+        else
+        {
+            client.stop();
+            notifyWebSocketDisconnect(clientId, ctx);
+            ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+        }
+        return false;
+    }
+
+    if (length > FLPROG_HTTP_SERVER_WEBSOCKET_MAX_MESSAGE_BYTES - ws.messageLength)
+    {
+        const uint8_t closePayload[2] = {0x03, 0xF1}; // 1009 message too large
+        if (queueWebSocketFrame(ctx, 8, closePayload, sizeof(closePayload)))
+        {
+            ws.phase = WS_STATE_CLOSING;
+            ws.closeAfterWrite = 1;
+        }
+        return false;
+    }
+    ws.messageLength = (uint16_t)(ws.messageLength + length);
+    if (ws.fin)
+    {
+        if (ws.phase == WS_STATE_CLOSING)
+        {
+            ws.messageLength = 0;
+            ws.messageOpcode = 0;
+            ws.fragmented = 0;
+            return true;
+        }
+        if (ws.messageOpcode == 1 && !wsValidUtf8(ctx.body, ws.messageLength))
+        {
+            const uint8_t closePayload[2] = {0x03, 0xEF}; // 1007 invalid UTF-8
+            if (queueWebSocketFrame(ctx, 8, closePayload, sizeof(closePayload)))
+            {
+                ws.phase = WS_STATE_CLOSING;
+                ws.closeAfterWrite = 1;
+            }
+            return false;
+        }
+        if (ws.messageOpcode == 1)
+        {
+            ctx.body[ws.messageLength] = 0;
+            const uint32_t sessionId = ws.sessionId;
+            notifyWebSocket(ws.sessionId, FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_TEXT,
+                reinterpret_cast<const uint8_t *>(ctx.body), ws.messageLength);
+            if (ctx.state != FLPROG_HTTP_SERVER_STATE_WEBSOCKET ||
+                ctx.websocket.sessionId != sessionId) return false;
+        }
+        else if (ws.messageOpcode == 2)
+        {
+            const uint32_t sessionId = ws.sessionId;
+            notifyWebSocket(ws.sessionId, FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_BINARY,
+                reinterpret_cast<const uint8_t *>(ctx.body), ws.messageLength);
+            if (ctx.state != FLPROG_HTTP_SERVER_STATE_WEBSOCKET ||
+                ctx.websocket.sessionId != sessionId) return false;
+        }
+        ws.messageLength = 0;
+        ws.messageOpcode = 0;
+        ws.fragmented = 0;
+    }
+    else
+    {
+        ws.fragmented = 1;
+    }
+    (void)client;
+    return true;
+}
+
+void FLProgNetworkHttpServer::processWebSocket(
+    uint8_t clientId,
+    FLProgNetworkTcpServerClient &client,
+    ClientContext &ctx)
+{
+    if (ctx.responseOffset < ctx.responseLength)
+    {
+        if (_requestTimeoutMs != 0 &&
+            (uint32_t)(millis() - ctx.lastActivityAt) >= _requestTimeoutMs)
+        {
+            client.stop();
+            notifyWebSocketDisconnect(clientId, ctx);
+            ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            return;
+        }
+        size_t amount = (size_t)(ctx.responseLength - ctx.responseOffset);
+        if (amount > _writeBudget) amount = _writeBudget;
+        const size_t written = client.write(
+            reinterpret_cast<const uint8_t *>(ctx.response + ctx.responseOffset), amount);
+        if (written)
+        {
+            ctx.responseOffset = (uint16_t)(ctx.responseOffset + written);
+            ctx.lastActivityAt = millis();
+        }
+        if (ctx.responseOffset >= ctx.responseLength && ctx.websocket.closeAfterWrite)
+        {
+            if (ctx.websocket.closeAfterWrite == 2)
+            {
+                ctx.websocket.closeAfterWrite = 0;
+                ctx.startedAt = millis();
+                ctx.responseLength = 0;
+                ctx.responseOffset = 0;
+            }
+            else
+            {
+                client.stop();
+                notifyWebSocketDisconnect(clientId, ctx);
+                ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            }
+        }
+        return;
+    }
+    if (ctx.websocket.phase == WS_STATE_CLOSING)
+    {
+        if (ctx.websocket.closeAfterWrite == 1)
+        {
+            client.stop();
+            notifyWebSocketDisconnect(clientId, ctx);
+            ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            return;
+        }
+        if (ctx.websocket.closeAfterWrite == 0 &&
+            _requestTimeoutMs != 0 &&
+            (uint32_t)(millis() - ctx.startedAt) >= _requestTimeoutMs)
+        {
+            client.stop();
+            notifyWebSocketDisconnect(clientId, ctx);
+            ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            return;
+        }
+    }
+
+    uint16_t work = 0;
+    while (work < _readBudget && client.available() > 0 &&
+           ctx.state == FLPROG_HTTP_SERVER_STATE_WEBSOCKET &&
+           (ctx.websocket.phase == WS_STATE_CONNECTED ||
+            (ctx.websocket.phase == WS_STATE_CLOSING && ctx.websocket.closeAfterWrite == 0)))
+    {
+        const int value = client.read();
+        if (value < 0) break;
+        ++work;
+        ctx.lastActivityAt = millis();
+        if (!consumeWebSocketByte(clientId, client, ctx, (uint8_t)value)) break;
+        if (ctx.responseOffset < ctx.responseLength) break;
+    }
+    if (ctx.responseOffset < ctx.responseLength)
+    {
+        size_t amount = (size_t)(ctx.responseLength - ctx.responseOffset);
+        if (amount > _writeBudget) amount = _writeBudget;
+        const size_t written = client.write(
+            reinterpret_cast<const uint8_t *>(ctx.response + ctx.responseOffset), amount);
+        if (written)
+        {
+            ctx.responseOffset = (uint16_t)(ctx.responseOffset + written);
+            ctx.lastActivityAt = millis();
+        }
+        if (ctx.responseOffset >= ctx.responseLength && ctx.websocket.closeAfterWrite)
+        {
+            if (ctx.websocket.closeAfterWrite == 2)
+            {
+                ctx.websocket.closeAfterWrite = 0;
+                ctx.startedAt = millis();
+                ctx.responseLength = 0;
+                ctx.responseOffset = 0;
+            }
+            else
+            {
+                client.stop();
+                notifyWebSocketDisconnect(clientId, ctx);
+                ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+            }
+        }
     }
 }
 

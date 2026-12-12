@@ -38,12 +38,19 @@ bool FLProgNetworkMqttBroker::begin(
         _error = FLPROG_MQTT_BROKER_ERROR_CONFIG;
         return false;
     }
-    if (!_server.beginChild(network, portValue, routeValue, maxClientsValue))
+    // If the configured active limit is below compile-time capacity, keep one
+    // spare TCP slot for CONNECT takeover by an already active ClientId.
+    uint8_t transportClients = maxClientsValue;
+    if (transportClients < FLPROG_MQTT_BROKER_MAX_CLIENTS &&
+        transportClients < FLPROG_TCP_SERVER_MAX_CLIENTS) ++transportClients;
+    if (!_server.beginChild(network, portValue, routeValue, transportClients))
     {
         _error = FLPROG_MQTT_BROKER_ERROR_LISTENER;
         return false;
     }
-    _server.setClientIdleTimeout(FLPROG_MQTT_BROKER_CLIENT_IDLE_TIMEOUT_MS);
+    // MQTT Keep Alive (1.5x) is enforced per session in the broker engine.
+    // Disable the shared TCP idle close so it cannot preempt that deadline.
+    _server.setClientIdleTimeout(0);
     if (!attach(network))
     {
         _server.end();
@@ -148,13 +155,14 @@ bool FLProgNetworkMqttBroker::publishQos(
     if (topic == nullptr || topic[0] == 0 || strlen(topic) >= 64 ||
         strchr(topic, '+') != nullptr || strchr(topic, '#') != nullptr ||
         (length != 0 && payload == nullptr) || qos > 2 ||
-        length > FLPROG_MQTT_BROKER_PACKET_CAPACITY - 64U)
+        strlen(topic) + 2U + (qos ? 2U : 0U) > FLPROG_MQTT_BROKER_PACKET_CAPACITY ||
+        length > FLPROG_MQTT_BROKER_PACKET_CAPACITY - strlen(topic) - 2U - (qos ? 2U : 0U))
     {
         _error = FLPROG_MQTT_BROKER_ERROR_CONFIG;
         return false;
     }
     const size_t topicLength = strlen(topic);
-    if (topicLength + length + 2U > FLPROG_MQTT_BROKER_PACKET_CAPACITY)
+    if (topicLength + length + 2U + (qos ? 2U : 0U) > FLPROG_MQTT_BROKER_PACKET_CAPACITY)
     {
         _error = FLPROG_MQTT_BROKER_ERROR_CONFIG;
         return false;

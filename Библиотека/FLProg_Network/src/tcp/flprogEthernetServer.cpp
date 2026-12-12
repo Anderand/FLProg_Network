@@ -136,10 +136,30 @@ uint8_t FLProgEthernetServer::connected()
     FLProgNetworkTcpServerClient *client = currentClient();
     if (client == nullptr)
     {
+        if (_server.serverError() != FLPROG_TCP_SERVER_ERROR_NONE)
+        {
+            _status = FLPROG_NOT_REDY_STATUS;
+            _errorCode = FLPROG_ETHERNET_SERVER_SOKET_ERROR;
+            setFlags();
+            return 0;
+        }
+        if (!_server.listening())
+        {
+            _status = FLPROG_NOT_REDY_STATUS;
+            _errorCode = FLPROG_NOT_ERROR;
+            setFlags();
+            return 0;
+        }
+        // READY describes the listener and its source interface, not an
+        // accepted client. Older callers use status even while idle.
+        _status = FLPROG_READY_STATUS;
+        _errorCode = FLPROG_NOT_ERROR;
         setFlags();
         return 0;
     }
 
+    // An accepted W5500 client temporarily occupies the slot that would
+    // otherwise own LISTEN, so it remains a healthy connected server state.
     _status = FLPROG_READY_STATUS;
     _errorCode = FLPROG_NOT_ERROR;
     setFlags();

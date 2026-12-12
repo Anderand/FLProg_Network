@@ -1,5 +1,5 @@
 /*
- * FLProg_Network dev.23 — route-aware MQTT 3.1.1 QoS 0/1/2 broker service.
+ * FLProg_Network dev.27 — route-aware MQTT 3.1.1 QoS 0/1/2 broker service.
  *
  * Include this header only in projects which instantiate this service. It is
  * serviced by FLProgNetworkInterface::pool(); it never opens a platform socket
@@ -29,22 +29,46 @@
 #define FLPROG_MQTT_BROKER_DEFAULT_PORT 1883U
 #endif
 #ifndef FLPROG_MQTT_BROKER_MAX_CLIENTS
-#define FLPROG_MQTT_BROKER_MAX_CLIENTS 4U
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_MQTT_BROKER_MAX_CLIENTS 2U
+  #else
+    #define FLPROG_MQTT_BROKER_MAX_CLIENTS 4U
+  #endif
 #endif
 #ifndef FLPROG_MQTT_BROKER_TOPIC_CAPACITY
-#define FLPROG_MQTT_BROKER_TOPIC_CAPACITY 8U
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_MQTT_BROKER_TOPIC_CAPACITY 4U
+  #else
+    #define FLPROG_MQTT_BROKER_TOPIC_CAPACITY 8U
+  #endif
 #endif
 #ifndef FLPROG_MQTT_BROKER_RETAINED_CAPACITY
-#define FLPROG_MQTT_BROKER_RETAINED_CAPACITY 8U
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_MQTT_BROKER_RETAINED_CAPACITY 4U
+  #else
+    #define FLPROG_MQTT_BROKER_RETAINED_CAPACITY 8U
+  #endif
 #endif
 #ifndef FLPROG_MQTT_BROKER_PACKET_CAPACITY
-#define FLPROG_MQTT_BROKER_PACKET_CAPACITY 256U
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_MQTT_BROKER_PACKET_CAPACITY 64U
+  #else
+    #define FLPROG_MQTT_BROKER_PACKET_CAPACITY 256U
+  #endif
 #endif
 #ifndef FLPROG_MQTT_BROKER_PUBLISH_QUEUE
-#define FLPROG_MQTT_BROKER_PUBLISH_QUEUE 4U
+#  if defined(ARDUINO_ARCH_AVR)
+#    define FLPROG_MQTT_BROKER_PUBLISH_QUEUE 1U
+#  else
+#    define FLPROG_MQTT_BROKER_PUBLISH_QUEUE 4U
+#  endif
 #endif
-#ifndef FLPROG_MQTT_BROKER_CLIENT_IDLE_TIMEOUT_MS
-#define FLPROG_MQTT_BROKER_CLIENT_IDLE_TIMEOUT_MS 120000UL
+#ifndef FLPROG_MQTT_BROKER_INFLIGHT
+#  if defined(ARDUINO_ARCH_AVR)
+#    define FLPROG_MQTT_BROKER_INFLIGHT 1U
+#  else
+#    define FLPROG_MQTT_BROKER_INFLIGHT 4U
+#  endif
 #endif
 
 #define FLPROG_MQTT_BROKER_ERROR_NONE          0U
@@ -147,6 +171,8 @@ public:
     uint32_t acceptedClients() const { return _acceptedClients; }
     uint32_t rejectedClients() const { return _rejectedClients; }
     uint32_t publishedMessages() const { return _publishedMessages; }
+    // Per-subscriber live messages refused because QoS in-flight was full.
+    uint32_t liveDeliveryDrops() const { return _broker.liveDeliveryDrops(); }
 
 private:
     struct PublishEntry
@@ -175,7 +201,7 @@ private:
                                   FLPROG_MQTT_BROKER_TOPIC_CAPACITY,
                                   FLPROG_MQTT_BROKER_RETAINED_CAPACITY,
                                   FLPROG_MQTT_BROKER_PACKET_CAPACITY,
-                                  4> _broker;
+                                  FLPROG_MQTT_BROKER_INFLIGHT> _broker;
     PublishEntry _publishQueue[FLPROG_MQTT_BROKER_PUBLISH_QUEUE];
     char _username[64];
     char _password[64];

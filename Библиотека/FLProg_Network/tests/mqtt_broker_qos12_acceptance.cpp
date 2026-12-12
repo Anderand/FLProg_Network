@@ -27,7 +27,7 @@ using Broker=FLProgNetworkMqttBrokerEngine<Client,4,8,8,256,4>;
 static void u16(std::vector<uint8_t>&v,uint16_t n){v.push_back(n>>8);v.push_back(n);}
 static void str(std::vector<uint8_t>&v,const std::string&s){u16(v,(uint16_t)s.size());v.insert(v.end(),s.begin(),s.end());}
 static std::vector<uint8_t> frame(uint8_t h,const std::vector<uint8_t>&b){std::vector<uint8_t>v{h};size_t n=b.size();do{uint8_t x=n%128;n/=128;if(n)x|=128;v.push_back(x);}while(n);v.insert(v.end(),b.begin(),b.end());return v;}
-static std::vector<uint8_t> connect(){std::vector<uint8_t>b;str(b,"MQTT");b.push_back(4);b.push_back(2);u16(b,60);str(b,"qa");return frame(0x10,b);}
+static std::vector<uint8_t> connect(const std::string&id){std::vector<uint8_t>b;str(b,"MQTT");b.push_back(4);b.push_back(2);u16(b,60);str(b,id);return frame(0x10,b);}
 static std::vector<uint8_t> sub(uint16_t id,const std::string&f,uint8_t q){std::vector<uint8_t>b;u16(b,id);str(b,f);b.push_back(q);return frame(0x82,b);}
 static std::vector<uint8_t> pub(uint8_t q,uint16_t id,const std::string&t,const std::string&p,bool retain=false,bool dup=false){std::vector<uint8_t>b;str(b,t);if(q)u16(b,id);b.insert(b.end(),p.begin(),p.end());return frame((uint8_t)(0x30|(dup?8:0)|(q<<1)|(retain?1:0)),b);}
 static std::vector<uint8_t> ack(uint8_t h,uint16_t id){std::vector<uint8_t>b;u16(b,id);return frame(h,b);}
@@ -37,9 +37,9 @@ static std::string topicOf(const std::vector<uint8_t>&p){size_t n=(p[2]<<8)|p[3]
 static uint16_t packetId(const std::vector<uint8_t>&p){size_t n=(p[2]<<8)|p[3];return (uint16_t)((p[4+n]<<8)|p[5+n]);}
 static int publishes=0; static std::string gotTopic,gotPayload; static uint8_t gotQos=0; static bool gotRetain=false;
 static void onPub(void*,const char*t,const uint8_t*p,size_t n,uint8_t q,bool r){publishes++;gotTopic=t;gotPayload.assign((const char*)p,n);gotQos=q;gotRetain=r;}
-static void handshake(Broker&b,Client&c){assert(b.addClient(c));push(c,connect());b.poll();auto r=drain(c);assert(r.size()==1&&r[0][0]==0x20&&r[0][3]==0);}
+static void handshake(Broker&b,Client&c,const std::string&id){assert(b.addClient(c));push(c,connect(id));b.poll();auto r=drain(c);assert(r.size()==1&&r[0][0]==0x20&&r[0][3]==0);}
 int main(){
- Broker b; b.begin(); b.onPublish(onPub); Client sub1,sub2,source,collision; handshake(b,sub1);handshake(b,sub2);handshake(b,source);handshake(b,collision);
+ Broker b; b.begin(); b.onPublish(onPub); Client sub1,sub2,source,collision; handshake(b,sub1,"sub1");handshake(b,sub2,"sub2");handshake(b,source,"source");handshake(b,collision,"collision");
  push(sub1,sub(1, "plant/+",1));push(sub1,sub(2,"plant/#",2));b.poll();auto r=drain(sub1);assert(r.size()==2&&r[0][0]==0x90&&r[1][0]==0x90);
  push(sub2,sub(1,"plant/level",0));b.poll();drain(sub2);
  push(collision,sub(1,"plant/level",1));b.poll();drain(collision);
@@ -65,7 +65,7 @@ int main(){
  push(sub1,ack(0x70,out2));b.poll();drain(sub1);
 
  // Retained state is delivered after reconnect with min(stored QoS, subscription QoS).
- push(sub1,frame(0xE0,{}));b.poll();assert(!sub1.connected());Client re;handshake(b,re);push(re,sub(3,"plant/level",1));b.poll();r=drain(re);assert(r.size()==2&&r[0][0]==0x90&&r[1][0]==0x33);uint16_t retainedId=packetId(r[1]);
+ push(sub1,frame(0xE0,{}));b.poll();assert(!sub1.connected());Client re;handshake(b,re,"reconnected");push(re,sub(3,"plant/level",1));b.poll();r=drain(re);assert(r.size()==2&&r[0][0]==0x90&&r[1][0]==0x33);uint16_t retainedId=packetId(r[1]);
  push(re,ack(0x40,retainedId));b.poll();drain(re);
 
  // Outgoing QoS 1 retransmits PUBLISH with DUP and retires after PUBACK.

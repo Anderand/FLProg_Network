@@ -6,12 +6,12 @@ const os=require('node:os');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const library=path.resolve(__dirname,'..');
-const cli='C:\\f985\\FLProg\\bin\\Arduino_Cli\\tools\\arduino-cli\\arduino-cli.exe';
-const config='C:\\f985\\FLProg\\bin\\Arduino_Cli\\config\\arduino-cli.json';
+const cli=process.env.FLPROG_ARDUINO_CLI;
+const config=process.env.FLPROG_ARDUINO_CONFIG;
 test('optional MQTT broker header rejects AVR-Lite with a clear unsupported-platform guard',{
-  skip:!fs.existsSync(cli)||!fs.existsSync(config),timeout:90000
+  skip:!cli||!config||!fs.existsSync(cli)||!fs.existsSync(config),timeout:90000
 },()=>{
-  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'flprog-dev23-mqtt-avrlite-'));
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'flprog-dev28-mqtt-avrlite-'));
   try {
     const libs=path.join(temp,'libraries');fs.mkdirSync(libs);
     const copy=path.join(libs,'FLProg_Network');

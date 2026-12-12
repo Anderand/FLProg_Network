@@ -82,6 +82,23 @@ class FLProgNetworkHttpServer;
 #ifndef FLPROG_HTTP_SERVER_WRITE_BUDGET
 #define FLPROG_HTTP_SERVER_WRITE_BUDGET 256U
 #endif
+#ifndef FLPROG_HTTP_SERVER_WEBSOCKET_MAX_MESSAGE_BYTES
+#define FLPROG_HTTP_SERVER_WEBSOCKET_MAX_MESSAGE_BYTES 256U
+#endif
+#ifndef FLPROG_HTTP_SERVER_ENABLE_WEBSOCKET
+#define FLPROG_HTTP_SERVER_ENABLE_WEBSOCKET 1
+#endif
+
+#define FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_CONNECT    1U
+#define FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_TEXT       2U
+#define FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_BINARY     3U
+#define FLPROG_HTTP_SERVER_WEBSOCKET_EVENT_DISCONNECT 4U
+
+#define FLPROG_HTTP_SERVER_REGISTER_OK 0U
+#define FLPROG_HTTP_SERVER_REGISTER_INVALID 1U
+#define FLPROG_HTTP_SERVER_REGISTER_CAPACITY 2U
+#define FLPROG_HTTP_SERVER_REGISTER_MEMORY 3U
+#define FLPROG_HTTP_SERVER_REGISTER_WEBSOCKET_UNAVAILABLE 4U
 
 // Bound synchronous legacy streaming so an abandoned browser connection cannot
 // monopolize the cooperative FLProg loop for seconds.
@@ -137,6 +154,7 @@ class FLProgNetworkHttpServer;
 #define FLPROG_HTTP_SERVER_STATE_SENDING      5
 #define FLPROG_HTTP_SERVER_STATE_CLOSING      6
 #define FLPROG_HTTP_SERVER_STATE_ERROR        7
+#define FLPROG_HTTP_SERVER_STATE_WEBSOCKET     8
 
 #define FLPROG_HTTP_SERVER_ERROR_NONE                0
 #define FLPROG_HTTP_SERVER_ERROR_CONFIG              1
@@ -192,6 +210,14 @@ struct FLProgNetworkHttpServerArgument
 };
 
 typedef void (*FLProgNetworkHttpServerCallback)(FLProgNetworkHttpServer *);
+typedef void (*FLProgNetworkWebSocketCallback)(
+    FLProgNetworkHttpServer *,
+    uint32_t sessionId,
+    uint8_t event,
+    const uint8_t *payload,
+    uint16_t length);
+typedef bool (*FLProgNetworkWebSocketRequestValidator)(
+    FLProgNetworkHttpServer *, const char *host, const char *origin);
 
 class FLProgNetworkHttpServer : public FLProgNetworkService
 {
@@ -237,8 +263,10 @@ public:
     // headers that exceed the compact retained-header table.  When enabled,
     // protocol-critical headers are still parsed, while surplus optional
     // headers are ignored instead of producing HTTP 431.
-    void setBrowserHeaderCompatibility(bool value) { _browserHeaderCompatibility = value; }
-    bool browserHeaderCompatibility() const { return _browserHeaderCompatibility; }
+    void setBrowserHeaderCompatibility(bool value)
+    { if (_legacyGroupMaster) _legacyGroupMaster->setBrowserHeaderCompatibility(value); else _browserHeaderCompatibility = value; }
+    bool browserHeaderCompatibility() const
+    { return _legacyGroupMaster ? _legacyGroupMaster->browserHeaderCompatibility() : _browserHeaderCompatibility; }
 
     bool addHandler(const char *uri, FLProgNetworkHttpServerCallback callback, uint8_t method);
     bool addHandler(const String &uri, FLProgNetworkHttpServerCallback callback, uint8_t method)
@@ -258,8 +286,30 @@ public:
     {
         return addHandler(uri.c_str(), callback, method.c_str());
     }
-    void add404Page(FLProgNetworkHttpServerCallback callback) { _notFoundCallback = callback; }
+    // Register one WebSocket endpoint on this HTTP listener. The matching
+    // GET / Upgrade request takes over that accepted TCP slot after RFC 6455
+    // handshake; it does not create another listener or client context.
+    // The callback receives a per-connection sessionId (valid until its
+    // DISCONNECT event) and a borrowed payload pointer valid only in callback.
+    bool addWebSocketHandler(const char *uri, FLProgNetworkWebSocketCallback callback);
+    bool addWebSocketHandler(const String &uri, FLProgNetworkWebSocketCallback callback)
+    {
+        return addWebSocketHandler(uri.c_str(), callback);
+    }
+    // Called before a 101 response. Host is required; Origin may be null.
+    // This hook is an admission policy, not authentication.
+    void setWebSocketRequestValidator(FLProgNetworkWebSocketRequestValidator validator)
+    { if (_legacyGroupMaster) _legacyGroupMaster->setWebSocketRequestValidator(validator); else _webSocketRequestValidator = validator; }
+    // These methods queue one bounded frame; false means stale session,
+    // invalid text, oversize payload, or an earlier frame is still pending.
+    bool sendWebSocketText(uint32_t sessionId, const char *payload, uint16_t length);
+    bool sendWebSocketBinary(uint32_t sessionId, const uint8_t *payload, uint16_t length);
+    bool closeWebSocket(uint32_t sessionId, uint16_t code = 1000);
+    void add404Page(FLProgNetworkHttpServerCallback callback)
+    { if (_legacyGroupMaster) _legacyGroupMaster->add404Page(callback); else _notFoundCallback = callback; }
     void clearHandlers();
+    uint8_t registrationError() const { return _registrationError; }
+    void clearRegistrationError() { _registrationError = FLPROG_HTTP_SERVER_REGISTER_OK; }
 
     uint8_t method() const;
     const char *methodName() const;
@@ -382,16 +432,42 @@ private:
 
     struct ClientContext
     {
+        struct WebSocketScratch
+        {
+            uint8_t phase;
+            uint8_t headerStep;
+            uint8_t frameOpcode;
+            uint8_t messageOpcode;
+            uint8_t fin;
+            uint8_t fragmented;
+            uint8_t extLengthBytes;
+            uint8_t extLengthRead;
+            uint8_t maskRead;
+            uint8_t mask[4];
+            uint32_t frameLength;
+            uint32_t frameRead;
+            uint16_t messageLength;
+            uint8_t connectedNotified;
+            uint8_t disconnectNotified;
+            uint8_t closeAfterWrite;
+            uint32_t sessionId;
+            uint8_t controlPayload[125];
+        };
+
         bool used;
         uint8_t state;
         uint8_t error;
         uint32_t startedAt;
         uint32_t lastActivityAt;
-        uint32_t observedRxBytes;
-        uint32_t observedTxBytes;
+        uint32_t observedAcceptedAt;
+        FLProgNetworkTcpServer *ownerServer;
+        uint8_t ownerSlot;
 
+        uint8_t websocketUpgradePending;
+        uint8_t observedAcceptGeneration;
         union {
             char line[FLPROG_HTTP_SERVER_MAX_REQUEST_LINE + 1];
+            WebSocketScratch websocket;
             struct {
                 const uint8_t *data;
                 uint32_t length;
@@ -409,6 +485,8 @@ private:
         uint8_t httpMinor;
         char uri[FLPROG_HTTP_SERVER_MAX_URI_LENGTH + 1];
         char host[FLPROG_HTTP_SERVER_MAX_HOST_LENGTH + 1];
+        bool hostSeen;
+        bool originSeen;
 
         FLProgNetworkHttpServerPair headers[FLPROG_HTTP_SERVER_MAX_HEADERS];
         uint8_t headerCount;
@@ -439,6 +517,16 @@ private:
 
     bool ensureContextCapacity(uint8_t required);
     void resetContext(ClientContext &ctx, bool used);
+    bool isWebSocketRoute(const char *uri) const;
+    bool hasWebSocketHeader(const ClientContext &ctx, uint8_t index) const;
+    void notifyWebSocket(uint32_t sessionId, uint8_t event, const uint8_t *payload, uint16_t length);
+    void notifyWebSocketDisconnect(uint8_t clientId, ClientContext &ctx);
+    ClientContext *findWebSocketSession(uint32_t sessionId);
+    bool acceptWebSocketUpgrade(uint8_t clientId, ClientContext &ctx);
+    bool queueWebSocketFrame(ClientContext &ctx, uint8_t opcode, const uint8_t *payload, uint16_t length);
+    void processWebSocket(uint8_t clientId, FLProgNetworkTcpServerClient &client, ClientContext &ctx);
+    bool consumeWebSocketByte(uint8_t clientId, FLProgNetworkTcpServerClient &client, ClientContext &ctx, uint8_t value);
+    bool finishWebSocketFrame(uint8_t clientId, FLProgNetworkTcpServerClient &client, ClientContext &ctx);
     void updateClient(uint8_t slot, FLProgNetworkTcpServerClient &client);
     void processInput(uint8_t slot, FLProgNetworkTcpServerClient &client, ClientContext &ctx);
     bool feedByte(uint8_t slot, ClientContext &ctx, uint8_t value);
@@ -463,9 +551,14 @@ private:
     void urlDecodeInto(const char *source, size_t length, char *destination, size_t capacity) const;
 
     FLProgNetworkTcpServer _tcpServer;
-    Handler _handlers[FLPROG_HTTP_SERVER_MAX_HANDLERS];
+    Handler *_handlers;
+    uint8_t _handlerCapacity;
+    uint8_t _registrationError;
     uint8_t _handlerCount;
     FLProgNetworkHttpServerCallback _notFoundCallback;
+    FLProgNetworkWebSocketCallback _webSocketCallback;
+    FLProgNetworkWebSocketRequestValidator _webSocketRequestValidator;
+    uint32_t _nextWebSocketSession;
     // Allocate only the contexts actually requested by begin(). Legacy FLProg
     // WebServer always asks for one client, so dual Wi-Fi+W5500 does not reserve
     // two full HTTP contexts per server in static DRAM.
@@ -498,13 +591,20 @@ private:
     FLProgNetworkInterface *_legacyNetwork;
     bool _legacyAutoStart;
     bool _browserHeaderCompatibility;
+    uint8_t _webSocketCallbackDepth;
+    bool _clearHandlersPending;
+    bool _clearingHandlers;
+    bool _deferredEndPending;
+    bool _ending;
 
     // A follower is a second/third FLProg-generated legacy WebServer on the
     // same port. It owns no parser and contributes only its TCP listener.
     FLProgNetworkHttpServer *_legacyGroupMaster;
     uint8_t _legacyGroupAttached;
+    uint16_t _legacyGroupEpoch;
     static FLProgNetworkHttpServer *_legacyGroupMasters[4];
     void poolLegacyGroupFollower();
+    void clearHandlersNow();
 
     // AP04-fix1: one legacy FLProg Wi-Fi WebServer may need to listen on
     // both STA and SoftAP at the same time. Keep the second TCP listener

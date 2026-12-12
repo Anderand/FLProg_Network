@@ -62,7 +62,11 @@
 #define FLPROG_TRANSPORT_INSTANCE_INVALID 0xFFU
 #endif
 #ifndef FLPROG_NETWORK_MAX_TRANSPORT_INSTANCES
-#define FLPROG_NETWORK_MAX_TRANSPORT_INSTANCES 8
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_NETWORK_MAX_TRANSPORT_INSTANCES 4
+  #else
+    #define FLPROG_NETWORK_MAX_TRANSPORT_INSTANCES 8
+  #endif
 #endif
 
 typedef uint8_t FLProgTransportKind;
@@ -155,7 +159,11 @@ struct FLProgTransportIdentity
 #define FLPROG_SOCKET_NATIVE_NONE -1
 #endif
 #ifndef FLPROG_SOCKET_MAX_LEASES
-#define FLPROG_SOCKET_MAX_LEASES 16
+  #if defined(ARDUINO_ARCH_AVR)
+    #define FLPROG_SOCKET_MAX_LEASES 8
+  #else
+    #define FLPROG_SOCKET_MAX_LEASES 16
+  #endif
 #endif
 
 typedef bool (*FLProgTransportReadyReader)(void *context);
