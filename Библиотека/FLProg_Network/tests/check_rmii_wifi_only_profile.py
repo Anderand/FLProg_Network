@@ -3,6 +3,8 @@
 from pathlib import Path
 import subprocess,shutil,tempfile
 ROOT=Path(__file__).resolve().parents[1]
+COMPILERS=[compiler for compiler in ('g++','clang++') if shutil.which(compiler)]
+if not COMPILERS: raise SystemExit('ERROR no host C++ compiler found; install g++ or clang++')
 source=(ROOT/'src/flprogNetwork.h').read_text()
 marker='#if FLPROG_NETWORK_HAS_RMII_INTERFACE\n// Typed RMII device lookup follows'
 assert source.count(marker)==1
@@ -35,8 +37,7 @@ int main(){
 '''
 with tempfile.TemporaryDirectory() as directory:
  f=Path(directory)/'test.cpp';f.write_text(code)
- for compiler in ('g++','clang++'):
-  if not shutil.which(compiler):continue
+ for compiler in COMPILERS:
   cmd=[compiler,'-std=c++11','-Wall','-Wextra','-Werror','-fno-rtti','-fno-exceptions','-I',str(ROOT/'src'),str(f),str(ROOT/'src/device/flprogNetworkDeviceRegistry.cpp'),'-o',str(Path(directory)/'test')]
   subprocess.run(cmd,check=True);subprocess.run([str(Path(directory)/'test')],check=True)
   print('WIFI_ONLY_TYPED_RMII_PASS',compiler)

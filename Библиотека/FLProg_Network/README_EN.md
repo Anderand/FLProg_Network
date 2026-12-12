@@ -1,8 +1,10 @@
-# FLProg_Network dev.28 · R2
+# FLProg_Network dev.29
+
+This test build releases the WebSocket slot when a client stops sending partway through a frame. Quiet connections stay open between frames.
 
 [Phone test sketch](examples/PhoneWebTest/PhoneWebTest.ino) for ESP32-C3 and ESP32-S3. The test uses a local Wi-Fi access point. The browser checks HTTP while a WebSocket stays open, then reconnects.
 
-See the [dev.28 verification report in Russian](docs/CURRENT_RELEASE_STATUS_RU.md) and the [WebSocket example](examples/WebSocket_Echo/WebSocket_Echo.ino). WebSocket is opt-in. Existing FLProg pages continue to use HTTP.
+See the [dev.29 verification report in Russian](docs/CURRENT_RELEASE_STATUS_RU.md) and the [WebSocket example](examples/WebSocket_Echo/WebSocket_Echo.ino). WebSocket is opt-in. Existing FLProg pages continue to use HTTP.
 
 dev.25 enables concurrent Wi-Fi client and SoftAP operation on RP boards with a CYW43 module. The library TCP/HTTP server can accept requests through both interfaces. Tested on Raspberry Pi Pico W with STA connectivity and HTTP access through the access point.
 

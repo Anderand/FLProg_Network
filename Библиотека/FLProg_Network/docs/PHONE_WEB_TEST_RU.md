@@ -1,6 +1,6 @@
 # Проверка Wi-Fi и WebSocket с телефона · R2
 
-Для ESP32-C3 или ESP32-S3 и библиотеки FLProg_Network 1.0.0-rc.6a.dev.28.
+Для ESP32-C3 или ESP32-S3 и библиотеки FLProg_Network 1.0.0-rc.6a.dev.29.
 
 ## Если скетч уже записан
 
@@ -15,7 +15,7 @@
 
 ## Если нужно прошить другую тестовую плату
 
-Сохраните старую папку FLProg_Network вне каталогов libraries. Установите папку FLProg_Network из архива в раздел `ideV8/portable/sketchbook/libraries` и перезапустите IDE. Проверьте путь и номер dev.28 при компиляции.
+Сохраните старую папку FLProg_Network вне каталогов libraries. Установите папку FLProg_Network из архива в раздел `ideV8/portable/sketchbook/libraries` и перезапустите IDE. Проверьте путь и номер dev.29 при компиляции.
 
 Откройте [PhoneWebTest.ino](../examples/PhoneWebTest/PhoneWebTest.ino). Для ESP32-C3 Mini с 4 МБ Flash выберите **ESP32C3 Dev Module** с обычной разметкой Default 4MB. Для ESP32-S3 выберите плату и объём Flash вашего модуля. Запись заменит текущую прошивку. Полная очистка Flash не нужна. Не прошивайте работающий контроллер без возможности вернуть исходный проект.
 

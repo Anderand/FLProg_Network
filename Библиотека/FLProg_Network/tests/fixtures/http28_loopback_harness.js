@@ -3,12 +3,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { once } = require('node:events');
+const crypto = require('node:crypto');
 const http = require('node:http');
 const net = require('node:net');
 const WebSocket = globalThis.WebSocket;
 let debugServerLog = '';
 const hostDir = process.env.FLPROG_HTTP_LOOPBACK_BUILD_DIR || __dirname;
-const libRoot = path.resolve(__dirname, '..', '..');
+const libRoot = process.env.FLPROG_HTTP_LOOPBACK_LIBRARY || path.resolve(__dirname, '..', '..');
 const cppPath = path.join(libRoot, 'src', 'service', 'flprogNetworkHttpServer.cpp');
 const source = fs.readFileSync(cppPath, 'utf8').replace(/\r/g, '');
 const vsDevCmd = 'C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat';
@@ -23,7 +24,7 @@ const signatures = [
   'bool wsTokenEquals(', 'bool wsHasToken(', 'int wsBase64Value(', 'bool wsValidKey(', 'void wsSha1(', 'void wsBase64Encode20(', 'bool wsValidUtf8(', 'bool wsValidCloseCode(',
   'bool FLProgNetworkHttpServer::equalsIgnoreCase(', 'void FLProgNetworkHttpServer::copyBounded(', 'bool FLProgNetworkHttpServer::parseUnsigned(', 'void FLProgNetworkHttpServer::resetContext(',
   'bool FLProgNetworkHttpServer::hasWebSocketHeader(', 'void FLProgNetworkHttpServer::notifyWebSocket(', 'void FLProgNetworkHttpServer::notifyWebSocketDisconnect(',
-  'FLProgNetworkHttpServer::ClientContext *\nFLProgNetworkHttpServer::findWebSocketSession(', 'bool FLProgNetworkHttpServer::queueWebSocketFrame(', 'bool FLProgNetworkHttpServer::sendWebSocketText(',
+  'FLProgNetworkHttpServer::ClientContext *\nFLProgNetworkHttpServer::findWebSocketSession(', 'bool FLProgNetworkHttpServer::queueWebSocketFrame(', 'bool FLProgNetworkHttpServer::sendWebSocketText(', 'bool FLProgNetworkHttpServer::sendWebSocketBinary(',
   'void FLProgNetworkHttpServer::updateClient(', 'void FLProgNetworkHttpServer::processInput(', 'bool FLProgNetworkHttpServer::feedByte(', 'bool FLProgNetworkHttpServer::consumeLine(',
   'bool FLProgNetworkHttpServer::parseRequestLine(', 'bool FLProgNetworkHttpServer::parseHeaderLine(', 'bool FLProgNetworkHttpServer::acceptWebSocketUpgrade(', 'bool FLProgNetworkHttpServer::finishHeaders(',
   'void FLProgNetworkHttpServer::queueProtocolError(', 'void FLProgNetworkHttpServer::flushResponse(', 'bool FLProgNetworkHttpServer::consumeWebSocketByte(', 'bool FLProgNetworkHttpServer::finishWebSocketFrame(', 'void FLProgNetworkHttpServer::processWebSocket(',
@@ -130,30 +131,36 @@ public:
  FLProgNetworkWebSocketCallback _webSocketCallback=nullptr; FLProgNetworkHttpServerCallback _notFoundCallback=nullptr; uint32_t _nextWebSocketSession=0;
  uint32_t _requestTimeoutMs=10000,_requestCount=0,_responseCount=0,_notFoundCount=0,_badRequestCount=0,_timeoutCount=0,_rejectedBodyCount=0,_responseOverflowCount=0;
  uint16_t _events=0,_readBudget=256,_writeBudget=64; uint8_t _error=0; int8_t _currentSlot=-1; bool _browserHeaderCompatibility=true,_legacyAutoStart=false; FLProgNetworkTcpServerClient *_legacyProcessingClient=nullptr;
- uint32_t _connects=0,_disconnects=0,_texts=0; bool _legacyDirectResponse=false,_legacyDirectFailed=false; FLProgNetworkTcpServerClient *_legacyDirectClient=nullptr; uint32_t _legacyDirectBytes=0;
+ uint32_t _connects=0,_disconnects=0,_texts=0,_binaries=0; bool _legacyDirectResponse=false,_legacyDirectFailed=false; FLProgNetworkTcpServerClient *_legacyDirectClient=nullptr; uint32_t _legacyDirectBytes=0;
  uint8_t _webSocketCallbackDepth=0; bool _clearHandlersPending=false,_clearingHandlers=false,_deferredEndPending=false,_ending=false;
  FLProgNetworkHttpServer(){for(auto &c:_contexts)resetContext(c,false);}
- void pump(){for(uint8_t i=0;i<2;i++){auto*c=_socketClients[i];auto&x=_contexts[i];if(c&&c->active()){const int avail=c->available();if(avail>0)std::fprintf(stderr,"slot=%u avail=%d state=%u used=%u rx=%lu\\n",i,avail,x.state,x.used,(unsigned long)c->rxBytes());if(!x.used||c->acceptedAt()!=x.observedAcceptedAt||c->rxBytes()<x.observedRxBytes||c->txBytes()<x.observedTxBytes){if(x.used)notifyWebSocketDisconnect(i,x);resetContext(x,true);x.observedAcceptedAt=c->acceptedAt();}updateClient(i,*c);x.observedRxBytes=c->rxBytes();x.observedTxBytes=c->txBytes();x.observedAcceptedAt=c->acceptedAt();if(avail>0||x.state==FLPROG_HTTP_SERVER_STATE_SENDING)std::fprintf(stderr,"slot=%u after state=%u offset=%u/%u\\n",i,x.state,x.responseOffset,x.responseLength);}else if(x.used){notifyWebSocketDisconnect(i,x);resetContext(x,false);_events|=FLPROG_HTTP_SERVER_EVENT_CLIENT_CLOSED;}}}
+ void pump(){for(uint8_t i=0;i<2;i++){auto*c=_socketClients[i];auto&x=_contexts[i];if(c&&c->active()){if(!x.used||c->acceptedAt()!=x.observedAcceptedAt||c->rxBytes()<x.observedRxBytes||c->txBytes()<x.observedTxBytes){if(x.used)notifyWebSocketDisconnect(i,x);resetContext(x,true);x.observedAcceptedAt=c->acceptedAt();}updateClient(i,*c);x.observedRxBytes=c->rxBytes();x.observedTxBytes=c->txBytes();x.observedAcceptedAt=c->acceptedAt();}else if(x.used){notifyWebSocketDisconnect(i,x);resetContext(x,false);_events|=FLPROG_HTTP_SERVER_EVENT_CLIENT_CLOSED;}}}
  bool isWebSocketRoute(const char*uri)const{return _webSocketCallback&&std::strcmp(uri,"/ws")==0;}
  static bool equalsIgnoreCase(const char*,const char*); static void copyBounded(char*,size_t,const char*); static bool parseUnsigned(const char*,uint32_t&); static uint8_t getHttpMethodCode(const char*name){return name&&std::strcmp(name,"GET")==0?FLPROG_WEB_SERVER_GET:FLPROG_WEB_SERVER_UNKNOWN;} static const char*reasonPhrase(int);
- bool hasWebSocketHeader(const ClientContext&,uint8_t)const; void notifyWebSocket(uint32_t,uint8_t,const uint8_t*,uint16_t); void notifyWebSocketDisconnect(uint8_t,ClientContext&); ClientContext*findWebSocketSession(uint32_t); bool queueWebSocketFrame(ClientContext&,uint8_t,const uint8_t*,uint16_t); bool sendWebSocketText(uint32_t,const char*,uint16_t);
+ bool hasWebSocketHeader(const ClientContext&,uint8_t)const; void notifyWebSocket(uint32_t,uint8_t,const uint8_t*,uint16_t); void notifyWebSocketDisconnect(uint8_t,ClientContext&); ClientContext*findWebSocketSession(uint32_t); bool queueWebSocketFrame(ClientContext&,uint8_t,const uint8_t*,uint16_t); bool sendWebSocketText(uint32_t,const char*,uint16_t); bool sendWebSocketBinary(uint32_t,const uint8_t*,uint16_t);
  using RequestValidator=bool(*)(FLProgNetworkHttpServer*,const char*,const char*); RequestValidator _webSocketRequestValidator=nullptr; void clearHandlersNow(){}
  void updateClient(uint8_t,FLProgNetworkTcpServerClient&); void processInput(uint8_t,FLProgNetworkTcpServerClient&,ClientContext&); bool feedByte(uint8_t,ClientContext&,uint8_t); bool consumeLine(uint8_t,ClientContext&); bool parseRequestLine(ClientContext&); bool parseHeaderLine(ClientContext&); bool finishHeaders(uint8_t,ClientContext&); bool parseArguments(ClientContext&,const char*){return true;} bool acceptWebSocketUpgrade(uint8_t,ClientContext&); void dispatch(uint8_t,ClientContext&); void queueProtocolError(uint8_t,ClientContext&,int,uint8_t); void flushResponse(uint8_t,FLProgNetworkTcpServerClient&,ClientContext&); bool appendResponse(ClientContext&,const uint8_t*,size_t); bool buildStructuredResponse(ClientContext&,int,const char*,const char*,uint32_t,bool); bool consumeWebSocketByte(uint8_t,FLProgNetworkTcpServerClient&,ClientContext&,uint8_t); bool finishWebSocketFrame(uint8_t,FLProgNetworkTcpServerClient&,ClientContext&); void processWebSocket(uint8_t,FLProgNetworkTcpServerClient&,ClientContext&); void resetContext(ClientContext&,bool); bool appendResponseProgmem(ClientContext&c,const char*d,size_t n){return appendResponse(c,reinterpret_cast<const uint8_t*>(d),n);}
 };
 `;
 const customDispatch = String.raw`
-void FLProgNetworkHttpServer::dispatch(uint8_t slot,ClientContext&ctx){ctx.state=FLPROG_HTTP_SERVER_STATE_DISPATCH;++_requestCount;_currentSlot=static_cast<int8_t>(slot);char metrics[96];const char*body;int status=200;if(std::strcmp(ctx.uri,"/metrics")==0){std::snprintf(metrics,sizeof(metrics),"connect=%lu disconnect=%lu text=%lu",(unsigned long)_connects,(unsigned long)_disconnects,(unsigned long)_texts);body=metrics;}else if(std::strcmp(ctx.uri,"/")==0)body="http-ok";else{body="not-found";status=404;++_notFoundCount;}buildStructuredResponse(ctx,status,"text/plain",body,static_cast<uint32_t>(std::strlen(body)),false);_currentSlot=-1;ctx.lastActivityAt=millis();ctx.state=FLPROG_HTTP_SERVER_STATE_SENDING;}
+void FLProgNetworkHttpServer::dispatch(uint8_t slot,ClientContext&ctx){ctx.state=FLPROG_HTTP_SERVER_STATE_DISPATCH;++_requestCount;_currentSlot=static_cast<int8_t>(slot);char metrics[128];const char*body;int status=200;if(std::strcmp(ctx.uri,"/metrics")==0){std::snprintf(metrics,sizeof(metrics),"connect=%lu disconnect=%lu text=%lu binary=%lu",(unsigned long)_connects,(unsigned long)_disconnects,(unsigned long)_texts,(unsigned long)_binaries);body=metrics;}else if(std::strcmp(ctx.uri,"/")==0)body="http-ok";else{body="not-found";status=404;++_notFoundCount;}buildStructuredResponse(ctx,status,"text/plain",body,static_cast<uint32_t>(std::strlen(body)),false);_currentSlot=-1;ctx.lastActivityAt=millis();ctx.state=FLPROG_HTTP_SERVER_STATE_SENDING;}
 `;
 const harness = prelude + helperCode + classMethods + customDispatch + String.raw`
 SOCKET openListener(uint16_t &port){SOCKET s=socket(AF_INET,SOCK_STREAM,IPPROTO_TCP);if(s==INVALID_SOCKET)return INVALID_SOCKET;sockaddr_in a{};a.sin_family=AF_INET;a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);a.sin_port=0;if(bind(s,reinterpret_cast<sockaddr*>(&a),sizeof(a))==SOCKET_ERROR||listen(s,8)==SOCKET_ERROR){closesocket(s);return INVALID_SOCKET;}int n=sizeof(a);getsockname(s,reinterpret_cast<sockaddr*>(&a),&n);port=ntohs(a.sin_port);u_long one=1;ioctlsocket(s,FIONBIO,&one);return s;}
-void onWs(FLProgNetworkHttpServer*s,uint32_t id,uint8_t event,const uint8_t*data,uint16_t n){if(event==1)++s->_connects;else if(event==4)++s->_disconnects;else if(event==2){++s->_texts;s->sendWebSocketText(id,reinterpret_cast<const char*>(data),n);}}
-int main(){WSADATA w{};if(WSAStartup(MAKEWORD(2,2),&w))return 2;uint16_t port;SOCKET listener=openListener(port);if(listener==INVALID_SOCKET)return 3;FLProgNetworkHttpServer server;server._webSocketCallback=onWs;server._writeBudget=11;server._requestTimeoutMs=12000;std::printf("PORT %u\n",port);std::fflush(stdout);uint32_t start=millis(),gen=0;while(static_cast<uint32_t>(millis()-start)<28000){for(int i=0;i<2;i++)if(server._socketClients[i])server._socketClients[i]->transportPool();for(;;){SOCKET s=accept(listener,nullptr,nullptr);if(s==INVALID_SOCKET)break;u_long one=1;ioctlsocket(s,FIONBIO,&one);int k=-1;for(int i=0;i<2;i++)if(!server._socketClients[i]||server._socketClients[i]->sock==INVALID_SOCKET){k=i;break;}if(k<0){closesocket(s);continue;}auto*c=new FLProgNetworkTcpServerClient();c->sock=s;c->accepted=++gen;server._socketClients[k]=c;server._contexts[k].used=false;}server.pump();Sleep(1);}for(int i=0;i<2;i++)if(server._socketClients[i]){server._socketClients[i]->stop();server._socketClients[i]->transportPool();delete server._socketClients[i];}closesocket(listener);WSACleanup();std::printf("METRICS connect=%lu disconnect=%lu text=%lu\n",(unsigned long)server._connects,(unsigned long)server._disconnects,(unsigned long)server._texts);return 0;}
+void onWs(FLProgNetworkHttpServer*s,uint32_t id,uint8_t event,const uint8_t*data,uint16_t n){if(event==1)++s->_connects;else if(event==4)++s->_disconnects;else if(event==2){++s->_texts;s->sendWebSocketText(id,reinterpret_cast<const char*>(data),n);}else if(event==3){++s->_binaries;s->sendWebSocketBinary(id,data,n);}}
+int main(int argc,char**argv){WSADATA w{};if(WSAStartup(MAKEWORD(2,2),&w))return 2;const bool stress=argc>1&&std::strcmp(argv[1],"--stress")==0;const bool timeoutMode=argc>1&&std::strcmp(argv[1],"--timeout")==0;uint16_t port;SOCKET listener=openListener(port);if(listener==INVALID_SOCKET)return 3;FLProgNetworkHttpServer server;server._webSocketCallback=onWs;server._writeBudget=11;server._requestTimeoutMs=timeoutMode?300U:12000U;std::printf("PORT %u\n",port);std::fflush(stdout);uint32_t start=millis(),gen=0;const uint32_t runtimeMs=stress?90000U:(timeoutMode?15000U:28000U);while(static_cast<uint32_t>(millis()-start)<runtimeMs){for(int i=0;i<2;i++)if(server._socketClients[i])server._socketClients[i]->transportPool();for(;;){SOCKET s=accept(listener,nullptr,nullptr);if(s==INVALID_SOCKET)break;u_long one=1;ioctlsocket(s,FIONBIO,&one);int k=-1;for(int i=0;i<2;i++)if(!server._socketClients[i]||server._socketClients[i]->sock==INVALID_SOCKET){k=i;break;}if(k<0){closesocket(s);continue;}if(server._socketClients[k]){delete server._socketClients[k];server._socketClients[k]=nullptr;}auto*c=new FLProgNetworkTcpServerClient();c->sock=s;c->accepted=++gen;server._socketClients[k]=c;server._contexts[k].used=false;}server.pump();Sleep(1);}for(int i=0;i<2;i++)if(server._socketClients[i]){server._socketClients[i]->stop();server._socketClients[i]->transportPool();delete server._socketClients[i];}closesocket(listener);WSACleanup();std::printf("METRICS connect=%lu disconnect=%lu text=%lu binary=%lu\n",(unsigned long)server._connects,(unsigned long)server._disconnects,(unsigned long)server._texts,(unsigned long)server._binaries);return 0;}
 `;
 
 function request(port, pathName) {
   return new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, path: pathName, method: 'GET', timeout: 4000 }, (res) => { let body=''; res.setEncoding('utf8'); res.on('data',d=>body+=d); res.on('end',()=>resolve({status:res.statusCode,body})); });
-    req.on('error',reject); req.end();
+    const req = http.request({ host: '127.0.0.1', port, path: pathName, method: 'GET' }, (res) => {
+      let body = ''; res.setEncoding('utf8'); res.on('data', (data) => body += data);
+      res.on('end', () => resolve({ status: res.statusCode, body }));
+    });
+    const timer = setTimeout(() => req.destroy(new Error(`HTTP timeout ${pathName}`)), 4000);
+    req.on('error', (error) => { clearTimeout(timer); reject(error); });
+    req.on('close', () => clearTimeout(timer));
+    req.end();
   });
 }
 function deniedWs(port) {
@@ -163,8 +170,220 @@ function deniedWs(port) {
     socket.on('data',d=>data+=d.toString()); socket.on('error',e=>{clearTimeout(timer);reject(new Error(`raw second WS socket error: ${e.message}; received=${JSON.stringify(data)}; server=${debugServerLog}`));}); socket.on('close',()=>{clearTimeout(timer);resolve({status:Number((data.match(/^HTTP\/1\.1 (\d+)/)||[])[1]||0),body:data});});
   });
 }
-function connectWs(port) { return new Promise((resolve,reject)=>{const ws=new WebSocket(`ws://127.0.0.1:${port}/ws`);const timer=setTimeout(()=>{ws.close();reject(new Error('WS open timeout'));},4000);ws.addEventListener('open',()=>{clearTimeout(timer);resolve(ws);},{once:true});ws.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('WS handshake failed'));},{once:true});}); }
-function echo(ws,text) {return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('echo timeout '+text)),4000);const cb=e=>{clearTimeout(timer);ws.removeEventListener('message',cb);resolve(String(e.data));};ws.addEventListener('message',cb);ws.send(text);});}
-function closed(ws) {return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('WS close timeout')),4000);ws.addEventListener('close',()=>{clearTimeout(timer);resolve();},{once:true});});}
-async function main(){if(typeof WebSocket!=='function')throw new Error('Node built-in WebSocket missing');if(!fs.existsSync(clExe)||!fs.existsSync(vsDevCmd))throw new Error('MSVC BuildTools missing');const cppFile=path.join(hostDir,'loopback_server.cpp'),exeFile=path.join(hostDir,'loopback_server.exe'),batchFile=path.join(hostDir,'build.cmd');fs.writeFileSync(cppFile,harness,'utf8');fs.writeFileSync(batchFile,['@echo off',`cd /d "${hostDir}"`,`call "${vsDevCmd}" >nul`,'if errorlevel 1 exit /b 1',`"${clExe}" /nologo /EHsc /std:c++17 /utf-8 "${cppFile}" /Fo:"${path.join(hostDir,'loopback_server.obj')}" /Fe:"${exeFile}"`,'exit /b %errorlevel%',''].join('\r\n'),'utf8');const build=spawnSync('cmd.exe',['/d','/c',batchFile],{cwd:hostDir,encoding:'utf8',windowsHide:true,timeout:30000});if(build.status!==0)throw new Error(`MSVC compile failed:\n${build.stdout}\n${build.stderr}`);console.log('MSVC compile: PASS');const proc=spawn(exeFile,[],{cwd:hostDir,windowsHide:true,stdio:['ignore','pipe','pipe']});let stderr='';proc.stderr.on('data',d=>{stderr+=d.toString();debugServerLog=stderr.slice(-4000);});let buf='';const port=await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error('server start timeout')),4000);proc.stdout.on('data',d=>{buf+=d.toString();const m=buf.match(/PORT (\d+)/);if(m){clearTimeout(t);resolve(Number(m[1]));}});proc.on('exit',c=>reject(new Error(`server exit ${c}: ${buf} ${stderr}`)));});const passed=[];try{let r;try{r=await request(port,'/');}catch(e){throw new Error(`initial HTTP socket failure (server exit=${proc.exitCode}; stderr=${stderr}): ${e.message}`);}if(r.status!==200||r.body!=='http-ok')throw new Error('initial HTTP '+JSON.stringify(r));passed.push('initial HTTP');console.log('stage initial HTTP');const ws=await connectWs(port);if(await echo(ws,'first')!=='first'||await echo(ws,'again')!=='again')throw new Error('text echo mismatch');passed.push('first and repeated WS echo');console.log('stage echo');for(let i=1;i<=5;i++){r=await request(port,'/');if(r.status!==200||r.body!=='http-ok')throw new Error(`HTTP ${i} while WS active ${JSON.stringify(r)}`);}passed.push('five back-to-back HTTP requests while WS active');console.log('stage five concurrent HTTP');r=await deniedWs(port);if(r.status!==503)throw new Error(`second WS expected 503, got ${r.status}: ${r.body}`);passed.push('second WS refused with 503');console.log('stage refused WS');let c=closed(ws);ws.close(1000,'test complete');await c;passed.push('graceful close');console.log('stage graceful close');const ws2=await connectWs(port);if(await echo(ws2,'reconnect')!=='reconnect')throw new Error('reconnect echo mismatch');c=closed(ws2);ws2.close(1000,'done');await c;passed.push('reconnect and echo');console.log('stage reconnect');r=await request(port,'/');if(r.status!==200||r.body!=='http-ok')throw new Error('HTTP after disconnect '+JSON.stringify(r));r=await request(port,'/metrics');if(!/connect=2 disconnect=2 text=3/.test(r.body))throw new Error('wrong events '+r.body);passed.push('HTTP after disconnect; exact CONNECT/DISCONNECT counts');}finally{proc.kill();await Promise.race([once(proc,'exit'),new Promise(r=>setTimeout(r,1200))]);}console.log('PASS loopback HTTP/WS: '+passed.join(' | '));if(stderr)console.log(stderr.trim());}
-main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
+function incompleteWsFrame(port) {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(port, '127.0.0.1');
+    const key = crypto.randomBytes(16).toString('base64');
+    let response = Buffer.alloc(0), frameStartedAt = 0, sentFrameStart = false;
+    const timer = setTimeout(() => { socket.destroy(); reject(new Error('incomplete WS timeout test stalled')); }, 5000);
+    socket.on('connect', () => {
+      socket.write(`GET /ws HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\nOrigin: http://127.0.0.1:${port}\r\n\r\n`);
+    });
+    socket.on('data', (chunk) => {
+      response = Buffer.concat([response, chunk]);
+      if (!sentFrameStart) {
+        const split = response.indexOf(Buffer.from('\r\n\r\n'));
+        if (split < 0) return;
+        const headers = response.subarray(0, split).toString('ascii');
+        const expected = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+        if (!headers.startsWith('HTTP/1.1 101 ') || !headers.includes(`Sec-WebSocket-Accept: ${expected}`)) {
+          clearTimeout(timer); socket.destroy(); reject(new Error(`bad raw WS handshake: ${headers}`)); return;
+        }
+        // A legal masked TEXT frame begins with FIN+TEXT (0x81). Deliberately
+        // withhold the length, mask and payload to exercise the frame timeout.
+        frameStartedAt = Date.now();
+        sentFrameStart = true;
+        socket.write(Buffer.from([0x81]));
+      }
+    });
+    socket.on('error', (error) => {
+      if (!sentFrameStart) { clearTimeout(timer); reject(error); }
+    });
+    socket.on('close', () => {
+      clearTimeout(timer);
+      if (!sentFrameStart) reject(new Error('stalled socket closed before partial frame'));
+      else resolve({ elapsedMs: Date.now() - frameStartedAt, response });
+    });
+  });
+}
+function connectWs(port) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
+    ws.binaryType = 'arraybuffer';
+    const timer = setTimeout(() => { ws.close(); reject(new Error('WS open timeout')); }, 4000);
+    ws.addEventListener('open', () => { clearTimeout(timer); resolve(ws); }, { once: true });
+    ws.addEventListener('error', () => { clearTimeout(timer); reject(new Error('WS handshake failed')); }, { once: true });
+  });
+}
+function echo(ws, text) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`echo timeout ${text}`)), 4000);
+    const cleanup = () => { clearTimeout(timer); ws.removeEventListener('message', onMessage); ws.removeEventListener('error', onError); };
+    const onMessage = (event) => { cleanup(); resolve(String(event.data)); };
+    const onError = () => { cleanup(); reject(new Error(`WS error waiting for echo ${text}`)); };
+    ws.addEventListener('message', onMessage, { once: true });
+    ws.addEventListener('error', onError, { once: true });
+    ws.send(text);
+  });
+}
+function echoBinary(ws, expected) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('binary echo timeout')), 4000);
+    const cleanup = () => { clearTimeout(timer); ws.removeEventListener('message', onMessage); ws.removeEventListener('error', onError); };
+    const onMessage = (event) => {
+      const actual = Buffer.from(event.data);
+      cleanup();
+      if (actual.equals(expected)) resolve();
+      else reject(new Error(`binary echo mismatch: ${actual.toString('hex')} != ${expected.toString('hex')}`));
+    };
+    const onError = () => { cleanup(); reject(new Error('WS error waiting for binary echo')); };
+    ws.addEventListener('message', onMessage, { once: true });
+    ws.addEventListener('error', onError, { once: true });
+    ws.send(new Uint8Array(expected));
+  });
+}
+function closed(ws) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('WS close timeout')), 4000);
+    ws.addEventListener('close', () => { clearTimeout(timer); resolve(); }, { once: true });
+  });
+}
+async function runStress(port) {
+  const cycles = 24, textsPerCycle = 5;
+  let textCount = 0, binaryCount = 0, httpCount = 0;
+  for (let cycle = 0; cycle < cycles; cycle++) {
+    const ws = await connectWs(port);
+    for (let messageIndex = 0; messageIndex < textsPerCycle; messageIndex++) {
+      const message = `stress-text-${cycle}-${messageIndex}-0123456789`;
+      const received = await echo(ws, message);
+      if (received !== message) throw new Error(`text ${cycle}/${messageIndex} mismatch: ${received}`);
+      textCount++;
+    }
+    if (cycle % 2 === 0) {
+      const bytes = Buffer.from([0, cycle, 0xFF, 0x80, 0x00, 0x41, 0x7F, 0xFE, cycle ^ 0xA5]);
+      await echoBinary(ws, bytes);
+      binaryCount++;
+    }
+    if (cycle % 3 === 0) {
+      const response = await request(port, '/');
+      if (response.status !== 200 || response.body !== 'http-ok')
+        throw new Error(`HTTP while WS open in cycle ${cycle}: ${JSON.stringify(response)}`);
+      httpCount++;
+    }
+    const closeWait = closed(ws);
+    ws.close(1000, `cycle-${cycle}`);
+    await closeWait;
+  }
+  const after = await request(port, '/');
+  if (after.status !== 200 || after.body !== 'http-ok') throw new Error('HTTP after stress closes failed');
+  httpCount++;
+  const metrics = await request(port, '/metrics');
+  const expected = `connect=${cycles} disconnect=${cycles} text=${textCount} binary=${binaryCount}`;
+  if (metrics.status !== 200 || !metrics.body.includes(expected))
+    throw new Error(`final counters mismatch: expected ${expected}, got ${metrics.body}`);
+  console.log(`stress passed: cycles=${cycles} text=${textCount} binary=${binaryCount} http=${httpCount}`);
+  console.log(metrics.body);
+}
+async function runTimeoutRecovery(port) {
+  const stalled = await incompleteWsFrame(port);
+  if (stalled.elapsedMs < 200 || stalled.elapsedMs > 2500)
+    throw new Error(`incomplete-frame timeout outside expected range: ${stalled.elapsedMs} ms`);
+  const recovered = await connectWs(port);
+  if (await echo(recovered, 'after-timeout') !== 'after-timeout')
+    throw new Error('WebSocket echo failed after timed-out slot was released');
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  if (await echo(recovered, 'after-idle') !== 'after-idle')
+    throw new Error('normal idle WebSocket closed after the frame timeout interval');
+  const concurrentHttp = await request(port, '/');
+  if (concurrentHttp.status !== 200 || concurrentHttp.body !== 'http-ok')
+    throw new Error(`HTTP while recovered WS active: ${JSON.stringify(concurrentHttp)}`);
+  const closeWait = closed(recovered); recovered.close(1000, 'done'); await closeWait;
+  const after = await request(port, '/');
+  if (after.status !== 200 || after.body !== 'http-ok') throw new Error('HTTP after timeout recovery failed');
+  const metrics = await request(port, '/metrics');
+  const expected = 'connect=2 disconnect=2 text=2 binary=0';
+  if (metrics.status !== 200 || !metrics.body.includes(expected))
+    throw new Error(`timeout callback counters mismatch: expected ${expected}, got ${metrics.body}`);
+  console.log(`timeout recovery passed: partialFrame=0x81 timeoutMs=300 observed=${stalled.elapsedMs}`);
+  console.log(metrics.body);
+}
+async function main() {
+  const stressMode = process.argv.includes('--stress');
+  const timeoutMode = process.argv.includes('--timeout');
+  if (typeof WebSocket !== 'function') throw new Error('Node built-in WebSocket missing');
+  if (!fs.existsSync(clExe) || !fs.existsSync(vsDevCmd)) throw new Error('MSVC BuildTools missing');
+  const cppFile = path.join(hostDir, 'loopback_server.cpp');
+  const exeFile = path.join(hostDir, 'loopback_server.exe');
+  const batchFile = path.join(hostDir, 'build.cmd');
+  fs.writeFileSync(cppFile, harness, 'utf8');
+  fs.writeFileSync(batchFile, [
+    '@echo off', `cd /d "${hostDir}"`, `call "${vsDevCmd}" >nul`, 'if errorlevel 1 exit /b 1',
+    `"${clExe}" /nologo /EHsc /std:c++17 /utf-8 "${cppFile}" /Fo:"${path.join(hostDir, 'loopback_server.obj')}" /Fe:"${exeFile}"`,
+    'exit /b %errorlevel%', ''
+  ].join('\r\n'), 'utf8');
+  const build = spawnSync('cmd.exe', ['/d', '/c', batchFile], {
+    cwd: hostDir, encoding: 'utf8', windowsHide: true, timeout: 30000
+  });
+  if (build.status !== 0) throw new Error(`MSVC compile failed:\n${build.stdout}\n${build.stderr}`);
+  console.log('MSVC compile: PASS');
+  const serverMode = stressMode ? ['--stress'] : (timeoutMode ? ['--timeout'] : []);
+  const proc = spawn(exeFile, serverMode, {
+    cwd: hostDir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let stderrTail = '';
+  proc.stderr.on('data', (data) => {
+    stderrTail = (stderrTail + data.toString()).slice(-4000);
+    debugServerLog = stderrTail;
+  });
+  let stdoutBuffer = '';
+  const port = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('server start timeout')), 4000);
+    proc.stdout.on('data', (data) => {
+      stdoutBuffer += data.toString();
+      const match = stdoutBuffer.match(/PORT (\d+)/);
+      if (match) { clearTimeout(timer); resolve(Number(match[1])); }
+    });
+    proc.on('exit', (code) => reject(new Error(`server exit ${code}: ${stdoutBuffer} ${stderrTail}`)));
+  });
+  try {
+    if (stressMode) {
+      await runStress(port);
+      return;
+    }
+    if (timeoutMode) {
+      await runTimeoutRecovery(port);
+      return;
+    }
+    const passed = [];
+    let response = await request(port, '/');
+    if (response.status !== 200 || response.body !== 'http-ok') throw new Error(`initial HTTP ${JSON.stringify(response)}`);
+    passed.push('initial HTTP');
+    const ws = await connectWs(port);
+    if (await echo(ws, 'first') !== 'first' || await echo(ws, 'again') !== 'again') throw new Error('text echo mismatch');
+    passed.push('first and repeated WS echo');
+    for (let i = 1; i <= 5; i++) {
+      response = await request(port, '/');
+      if (response.status !== 200 || response.body !== 'http-ok') throw new Error(`HTTP ${i} while WS active ${JSON.stringify(response)}`);
+    }
+    passed.push('five back-to-back HTTP requests while WS active');
+    response = await deniedWs(port);
+    if (response.status !== 503) throw new Error(`second WS expected 503, got ${response.status}: ${response.body}`);
+    passed.push('second WS refused with 503');
+    let closeWait = closed(ws); ws.close(1000, 'test complete'); await closeWait;
+    passed.push('graceful close');
+    const ws2 = await connectWs(port);
+    if (await echo(ws2, 'reconnect') !== 'reconnect') throw new Error('reconnect echo mismatch');
+    closeWait = closed(ws2); ws2.close(1000, 'done'); await closeWait;
+    passed.push('reconnect and echo');
+    response = await request(port, '/');
+    if (response.status !== 200 || response.body !== 'http-ok') throw new Error(`HTTP after disconnect ${JSON.stringify(response)}`);
+    response = await request(port, '/metrics');
+    if (!/connect=2 disconnect=2 text=3 binary=0/.test(response.body)) throw new Error(`wrong events ${response.body}`);
+    passed.push('HTTP after disconnect; exact CONNECT/DISCONNECT counts');
+    console.log('PASS loopback HTTP/WS: ' + passed.join(' | '));
+  } finally {
+    proc.kill();
+    await Promise.race([once(proc, 'exit'), new Promise((resolve) => setTimeout(resolve, 1200))]);
+  }
+}
+main().catch((error) => { console.error(error.stack || error); process.exitCode = 1; });

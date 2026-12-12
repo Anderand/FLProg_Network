@@ -2,599 +2,154 @@
   "date": "2026-12-12",
   "files": [
     {
-      "path": "0900_Развитие/0100_Развитие_Network.md",
-      "bytes": 29137,
-      "sha256": "4aaf261fe591617b7ada23a84a2f6adc1f23c6cf0d31671b5501413ee6021609"
-    },
-    {
-      "path": "0900_Развитие/0200_Изменения_20261105_1.6.md",
-      "bytes": 4492,
-      "sha256": "9f106856d5fea8af57379b3f92c2044d9bf58d95036d10b45f73e5ab42f7ca48"
-    },
-    {
-      "path": "0900_Развитие/0300_Изменения_20261105_1.6.1.md",
-      "bytes": 925,
-      "sha256": "a7d48e4c8546cffecb76f6a8c43427468292293d79cba5d716f38ba50e7398da"
-    },
-    {
-      "path": "0900_Развитие/0400_Изменения_20261105_1.6.2.md",
-      "bytes": 1827,
-      "sha256": "8e02f170d02f0ff52b51e95dfbd8137454ad15cbdbbcc7d778ffa235afb69eb6"
-    },
-    {
       "path": "API_COMPAT_GATE_01_RU.md",
       "bytes": 1857,
       "sha256": "4576bbad46ebce212550d941e09e840662278acf7e2718063c736cd876324cb6"
     },
     {
-      "path": "API_COMPAT_GATE_02_FIX3_RU_EN.md",
-      "bytes": 1132,
-      "sha256": "619b5f0575bf1d4b0abcab74c0ce455719592d610e70a2857a5922f1ae330515"
+      "path": "src/service/flprogNetworkOtaWiznet.h",
+      "bytes": 2764,
+      "sha256": "830dd11e70b1132659f0ac88582f77a1a88c72d35871126eecdc53ee12fbb10a"
     },
     {
-      "path": "API_COMPAT_GATE_02_RU.md",
-      "bytes": 1687,
-      "sha256": "1f91d977018ceae01deef0fc4687d1a8757e6839dedb5c1c6f61937be5f16365"
+      "path": "src/service/flprogNetworkService.cpp",
+      "bytes": 2478,
+      "sha256": "ca5fa557f21d0e4feb79c8b2176d9bd27543b2b9e674154d1b9939d8a4919fd4"
     },
     {
-      "path": "API_COMPAT_GATE_03_UDP_RU.md",
-      "bytes": 409,
-      "sha256": "c7025bfbd72fa58b4ab1ec817081e7d197691926a1373ce1eb2d5b43879c1972"
+      "path": "src/service/flprogNetworkService.h",
+      "bytes": 3062,
+      "sha256": "f6d10eb43c3ba1bfbd1dfd7b157c2092b54ae05a00838536f117198d70fd6878"
     },
     {
-      "path": "API_COMPAT_GATE_04_DNS_FIX1_RU.md",
-      "bytes": 1505,
-      "sha256": "f91a678a998d108e6be5049084e46e6d5a6ed77401f4a8613d4b318ebe1f3179"
+      "path": "src/service/flprogNtpTimeZone.h",
+      "bytes": 4568,
+      "sha256": "ff337a662b189863cfcbfbcdd6d68b5ecc7414e1187fd54ad42585f30d3819b6"
     },
     {
-      "path": "API_COMPAT_GATE_04_DNS_FIX2_RU.md",
-      "bytes": 1184,
-      "sha256": "318bb9a09429efeb3827ac5316084296c5ee3b1d609d72475d9990f87aa6fda4"
+      "path": "src/service/flprogStm32OtaFlash.h",
+      "bytes": 3220,
+      "sha256": "327a4b32938ee88c08d6605d78cfede3ac4f69c64c55bb1ad374625619ca5364"
     },
     {
-      "path": "API_COMPAT_GATE_04_DNS_RU.md",
-      "bytes": 1873,
-      "sha256": "62bb2bcdceca14e1fe64bee46fa14744bf9d52baebf0c9685e07b516dcc126b5"
+      "path": "src/socket/flprogNetworkSocket.cpp",
+      "bytes": 32148,
+      "sha256": "b0b02c4f5ea5b8216d240b433ef56394c924e8c53cd3b980f62150bf6889d3d1"
     },
     {
-      "path": "API_FREEZE_DEV16_FIX4_RU.md",
-      "bytes": 1653,
-      "sha256": "f538fc745d8e4d5a0ef9169597254024783df61331f415f50f36de1a27ed2538"
+      "path": "src/socket/flprogNetworkSocket.h",
+      "bytes": 20235,
+      "sha256": "e8847346cebdf4df94ac227e794f9c08bb380fe87076577d21538d13f2e1a323"
     },
     {
-      "path": "COMMENT_REVIEW_RU.md",
-      "bytes": 1800,
-      "sha256": "b2f989989a5390acf7a741068f721a8e4a92f9c3d579d9052fbef024728b6f98"
+      "path": "src/socket/flprogSocketBackends.cpp",
+      "bytes": 30090,
+      "sha256": "f8fb5e0e8d42f52025b8b07f4368fc6186e75fe3283cb97eb14cba16cae01be3"
     },
     {
-      "path": "COMPAT_FIX1_SKIPPING_EVENTS.md",
-      "bytes": 910,
-      "sha256": "797aa90fbeb45c9be67a32a1916c031f1305b7cc0c6d9be904c9220bb3dce82f"
+      "path": "src/socket/flprogSocketBackends.h",
+      "bytes": 12920,
+      "sha256": "f553c054d0b91ebeb0685368000b7aab33081d11948c63d654f9f49f00a5252c"
     },
     {
-      "path": "COMPAT_FIX2_MODBUS_SERVER.md",
-      "bytes": 846,
-      "sha256": "5e1375c4a04b0a4f958c5471f1735e99e3219ea3c708fb1ba89a3e98334299ca"
+      "path": "src/tcp/flprogEthernetClient.cpp",
+      "bytes": 10179,
+      "sha256": "f57623aaec9c6b77c351cc1d084c9eef952932fe01ba86c96ff78f2ed1f0347e"
     },
     {
-      "path": "COMPAT_FIX3_CONNECTED_REDEFINITION.md",
-      "bytes": 244,
-      "sha256": "17a84b71514528c7c6eb79d6fa2e3553357d6dca943c9513ddf2f1737d34a917"
+      "path": "src/tcp/flprogEthernetClient.h",
+      "bytes": 7343,
+      "sha256": "a77a08ce4757ad990e8d7d3eead22629542dfd01d1ebb1200ba16fb8682ef234"
     },
     {
-      "path": "docs/ARCHITECTURE_AUDIT_PR26_RU.md",
-      "bytes": 10854,
-      "sha256": "50af3ba90c836bd221d12922e42fda646bcabc0d691010408d07c79bac37bc4c"
+      "path": "src/tcp/flprogEthernetServer.cpp",
+      "bytes": 9684,
+      "sha256": "cbcde3488dfd904dbe5e5e863ba3e1bed2de8634730b3260a8c27d33732e343b"
     },
     {
-      "path": "docs/ARCHITECTURE_EN.md",
-      "bytes": 851,
-      "sha256": "8034b895da678d566d904f8cd4577b4c8325b6c8eb7c450dd58421515dd09694"
+      "path": "src/tcp/flprogEthernetServer.h",
+      "bytes": 4956,
+      "sha256": "ee136bbbabe7014754582ce7ee85357102d9b00bdff1cf9825730372734f328f"
     },
     {
-      "path": "docs/ARCHITECTURE_MAP_RC6.png",
-      "bytes": 1429551,
-      "sha256": "644d244cadc16ee63e5e5676f5651759a72b3e7f5c7cb3eb2568dc3156b295a3"
+      "path": "src/transport/flprogNetworkOpticalStub.h",
+      "bytes": 2740,
+      "sha256": "c7d0d00d84df7d4ff765879c759cf241abc55d7eac531044c8e02f2158072fcf"
     },
     {
-      "path": "docs/ARCHITECTURE_RU.md",
-      "bytes": 1245,
-      "sha256": "f667eb73e45baac2e70868f1f7603702e1ecf9c4b06ff5451c2873f7e6ef257a"
+      "path": "src/transport/flprogNetworkTransport.cpp",
+      "bytes": 23197,
+      "sha256": "ed7470a9fe860c88d95c09f015447db8d36902cf36a0d89088fa8463b12a45c0"
     },
     {
-      "path": "docs/ARCHITECTURE_SHARED_HTTP_RU.md",
-      "bytes": 3842,
-      "sha256": "d7a3de5b8381d68609cd2a3f04308ea39d224f68254c01e7d8d7686b92b69efa"
+      "path": "src/transport/flprogNetworkTransport.h",
+      "bytes": 19392,
+      "sha256": "4086e2809e6ac613dd72f966007ee9bb9e44b503b9b2e62d8280a8b9cf013106"
     },
     {
-      "path": "docs/BUILD_VERIFICATION_2026-11-14.json",
-      "bytes": 10513,
-      "sha256": "9693b00beff67667fa68e3ac91d995881383588ee2a29a1af5ead79816c8cabc"
+      "path": "src/udp/flprogDns.cpp",
+      "bytes": 12062,
+      "sha256": "740bc4ce9388820eb1864f3d32ac919150da1d8f1ca97641267e956e3085cf30"
     },
     {
-      "path": "docs/CHANGELOG_EN.md",
-      "bytes": 1738,
-      "sha256": "f17e5767e669115eb99dcc81ae71c4a447b66782c4798d280426076ea10cdf78"
+      "path": "src/udp/flprogDns.h",
+      "bytes": 7089,
+      "sha256": "1fc899a8848d5682a6106b16c6492537530a5f5734aeea3cf10f39e7c29485fd"
     },
     {
-      "path": "docs/CHANGELOG_RU.md",
-      "bytes": 4170,
-      "sha256": "9b6a32de3c7bb3579b0b2797cd631dd20244429d1aab70bb53535c3617d608fd"
+      "path": "src/udp/flprogUdp.cpp",
+      "bytes": 9078,
+      "sha256": "e4eda457526e341186d891f508e8c2b665d59c70ac1c917ffd8596b125529374"
     },
     {
-      "path": "docs/COMMENTING_STANDARD_EN.md",
-      "bytes": 709,
-      "sha256": "808d2af06e9436061057d35c9bfdca520fcea097082634a391564c1b3d0e7f16"
+      "path": "src/udp/flprogUdp.h",
+      "bytes": 6250,
+      "sha256": "d0bf0860c3f0a9bc9eb01c21e588996e5ae94ffb4dcc7dc60cc841c41db08e9e"
     },
     {
-      "path": "docs/COMMENTING_STANDARD_RU_EN.md",
-      "bytes": 2388,
-      "sha256": "173528d3665770474fc3d8770d124f99e66ff8e3bdba779436fee5a7e07abc1c"
+      "path": "tests/check_esp8266_wiznet_ota_header.py",
+      "bytes": 1782,
+      "sha256": "562df25fc70beb36ce04883862b9a3d62e3e2ce0a65e08d5eab63a1f75d5f2c0"
     },
     {
-      "path": "docs/COMMENTING_STANDARD_RU.md",
-      "bytes": 1230,
-      "sha256": "68cfb43fd380ae4e3500e9d1422c023cd70bc0801dc8be3b91e0e3f1a9839856"
+      "path": "tests/check_keywords.py",
+      "bytes": 2871,
+      "sha256": "847465a44e17f6bc149a799e6881ced8057c6d65ae41fa288fd91ec91d0136e0"
     },
     {
-      "path": "docs/CURRENT_RELEASE_STATUS_EN.md",
-      "bytes": 1440,
-      "sha256": "2ed8097dca8a6757f8102d605490280fe136777cf606f35f1aa4227180973558"
+      "path": "tests/check_rmii_interface.py",
+      "bytes": 7091,
+      "sha256": "e1d8bea34be92dbb0521e8ec175b40ff148c970e88b7bb4ad54757a354a1ac14"
     },
     {
-      "path": "docs/CURRENT_RELEASE_STATUS_RU.md",
-      "bytes": 12755,
-      "sha256": "19b4cc879fc15b164f2cf62851c777f485a41bdbeacb5e7d456eb9a045b7cda3"
+      "path": "tests/check_rmii_wifi_only_profile.py",
+      "bytes": 2065,
+      "sha256": "96c499febd0204d7a3e04905b5b4da37326795c1fce34f2ad3bcb68deb58d671"
     },
     {
-      "path": "docs/ESP8266_COMPACT_HTTP_FLPROG_PARAMETER_RU.md",
-      "bytes": 4237,
-      "sha256": "c88fc2648452296f3781aeb91b0a4d514a7df6c298beed4b4d52c413f68f3b40"
+      "path": "tests/check_rthw_spi.py",
+      "bytes": 3081,
+      "sha256": "7086cc4ae359d65ed78f7115d68c99d795457d2a629af27260702514642c5a5f"
     },
     {
-      "path": "docs/FINAL_RESULT_2026-11-14_RU.md",
-      "bytes": 2096,
-      "sha256": "395a8bf7543d3edcd2ffd34f30064338f6e0a016a5bf758d8b914fb3b57d0ffc"
+      "path": "src/service/flprogNetworkOtaWiznet.cpp",
+      "bytes": 15261,
+      "sha256": "510caa8d4da0e9d3cc61993eda8c2a6255df418a44cee56c64fac7768df9b0dc"
     },
     {
-      "path": "docs/FIX33_RU.md",
-      "bytes": 2695,
-      "sha256": "1a4d26b0969b4342ee6a889ad34da7b09f31d8e4d66660ed0e8126f6fbee8449"
+      "path": "tests/check_setters.py",
+      "bytes": 14171,
+      "sha256": "e74842330aeb6afc87ae778eba9a99d0530c92f3c4e552c7b59c3e7c9564c6ed"
     },
     {
-      "path": "docs/FLPROG_TYPED_DEVICE_EXISTS_RU_2026-11-13.md",
-      "bytes": 3344,
-      "sha256": "a0722855d9b9d1035d85e8759c663f85ea54577b14629c35e1df5d9a557cb988"
+      "path": "src/service/flprogNetworkOtaStm32Wiznet.h",
+      "bytes": 3814,
+      "sha256": "92ae9f07708c89bda2529756d26ce3d50f7418de3b9d2ab7119e77701c17e9ef"
     },
     {
-      "path": "docs/HANDOFF_RU_2026-09-26.md",
-      "bytes": 2406,
-      "sha256": "ef6ec98ac8dc2644b3564a81dfc37923d4c3002f384b1eda46664eff148b0e4e"
-    },
-    {
-      "path": "docs/HISTORY_DEV17_PR28_EN.md",
-      "bytes": 2211,
-      "sha256": "134eb8868bd41d0cc053089f6c0665db5930d30ce0292e562d558af331a9d648"
-    },
-    {
-      "path": "docs/HISTORY_DEV17_PR28_RU.md",
-      "bytes": 3709,
-      "sha256": "9b76d42d5af17687eb45ef3b98c66ce96c50115ba5ef2a0d42b8a6477d550f9d"
-    },
-    {
-      "path": "docs/HISTORY_DEV27_EN.md",
-      "bytes": 1165,
-      "sha256": "a53853fa49c08b47b1eae7bbcd677dbadb11b6c536e9738641c3db435ec71333"
-    },
-    {
-      "path": "docs/HISTORY_DEV27_RU.md",
-      "bytes": 15088,
-      "sha256": "e7d95d911bd20c259116efab04066426505cee7253ce1010e57e9aa2c6edc9e2"
-    },
-    {
-      "path": "docs/KEYWORDS_AUDIT_2026-11-13_RU.md",
-      "bytes": 4129,
-      "sha256": "d2f10bd604de16f2281ae0de8f1c41bc80be1e5e8861a529ad08129567a34f22"
-    },
-    {
-      "path": "docs/MERGE_RMII_R18_2026-11-20_RU.md",
-      "bytes": 6156,
-      "sha256": "b41bed996665ca1c64d16a1613d088d8610f38b4c09996c467c8f52b7d39719f"
-    },
-    {
-      "path": "docs/MERGE_RMII_R18_TESTS_2026-11-20.txt",
-      "bytes": 2913,
-      "sha256": "da4bcd403c8deb82cd6ceae368a90f0774aa3e6ed022944cc41bc15755ebfee4"
-    },
-    {
-      "path": "docs/MQTT_BROKER_DEV27_FIX_RU.md",
-      "bytes": 4803,
-      "sha256": "a7fa066dde2d72732e2398cdc86fe96c35e91db392bf2759201fa56324f1d502"
-    },
-    {
-      "path": "docs/MQTT_BROKER_SERVICE_DEV23_RU.md",
-      "bytes": 6160,
-      "sha256": "ac6468292fd9d324f0382c8990b8e838d0711ec3056498e0452689589ea13237"
-    },
-    {
-      "path": "docs/MQTT_DYNAMIC_RU.md",
-      "bytes": 15602,
-      "sha256": "e74a5b5e6cd766c63bcbce5e59e181563fb4415c6539f56b92a3204c4ec258fb"
-    },
-    {
-      "path": "docs/MQTT_PERFORMANCE_RU.md",
-      "bytes": 5217,
-      "sha256": "1bb918ac1ac759f53c5914a1b6997ad204ad73b1b4804831b028e4b20d97d996"
-    },
-    {
-      "path": "docs/MQTT_RUNTIME_GATE_EN.md",
-      "bytes": 2244,
-      "sha256": "f6d3cd391e45eb00fb1c0e423e9f9fb2373f7029b49dd284f11bdf79cd1846bd"
-    },
-    {
-      "path": "docs/MQTT_RUNTIME_GATE_RU.md",
-      "bytes": 3119,
-      "sha256": "d42faa78b9d0690650d61721e8160efc59aa4e8755c3234cf5fc0ca791b5870f"
-    },
-    {
-      "path": "docs/MQTT_USER_BLOCKS_RU.md",
-      "bytes": 3765,
-      "sha256": "642b899ab9ee063057fcafddba84baabe91391367fc7b182cce9478fb773e351"
-    },
-    {
-      "path": "docs/NET27_LIMITATIONS_RU.md",
-      "bytes": 3553,
-      "sha256": "4421276ffb0bb5971ea5258ee30f085cd31cd5ba7ae41c5a0abb0fc7edef5f5f"
-    },
-    {
-      "path": "docs/NETWORK_SETTERS_RU.md",
-      "bytes": 5918,
-      "sha256": "491ef65b59ff0f91307b425354b884823e620879cda571da70958ae8a2235c74"
-    },
-    {
-      "path": "docs/NTP_TIMEZONES_RU.md",
-      "bytes": 10335,
-      "sha256": "8141cf43f77e1187acbc509a7e578358f817f38d7069d62128c03d2cd5767343"
-    },
-    {
-      "path": "docs/OPTICAL_ARCHITECTURE_STUB_RU.md",
-      "bytes": 1759,
-      "sha256": "c5d1b0ae4707b90c372ee1aa3014fb1b58532062990cf028722e8a73ece00033"
-    },
-    {
-      "path": "docs/OTA_ETHERNET_RU.md",
-      "bytes": 3374,
-      "sha256": "560c132444148649750d297925add631adac2ce6227a441d4158ab3d5c028863"
-    },
-    {
-      "path": "docs/PHONE_WEB_TEST_RU.md",
-      "bytes": 4267,
-      "sha256": "412a7cc9795f026886d2d330a7c78112c4dd8809b992bfb6cfc07ffb5fb53051"
-    },
-    {
-      "path": "docs/PR26_HTTP_W5500_OTA_GATE_RU.md",
-      "bytes": 3106,
-      "sha256": "d7732f6097c24cb87c62118a811833cf0fe425ddaca5708f7cfd8b471afde95f"
-    },
-    {
-      "path": "docs/RMII_FLPROG_BLOCK_SPEC_RU.md",
-      "bytes": 6977,
-      "sha256": "a03f7654c5d588558c4e09de376d025da9f0109695f5d64973663ef16559e43b"
-    },
-    {
-      "path": "docs/RMII_STANDALONE_FLPROG_RU_2026-11-17.md",
-      "bytes": 7074,
-      "sha256": "8c422b4b30d168ee758ff5693ad23ffa6a7ca87922ef941ad09f9c522e8d7d9f"
-    },
-    {
-      "path": "docs/ROADMAP_RU_2026-09-26.md",
-      "bytes": 5656,
-      "sha256": "8fc850e93f198c6a00860c1ad2af4f707388ff7812e7720053ffc144fbc1a853"
-    },
-    {
-      "path": "docs/RP2040_CYW43_SOFTAP_DEV25_RU.md",
-      "bytes": 2049,
-      "sha256": "7dee53a25622ee33c07d39970ad980d969d6cfa5c4a5fcefcdef1846f9349431"
-    },
-    {
-      "path": "docs/STATUS_EN.md",
-      "bytes": 1019,
-      "sha256": "2d807e93446d9fd5cc88a95245f829a22984d009037c964ef117843c59725599"
-    },
-    {
-      "path": "docs/STATUS_FIX32_PROMOTED_RU.md",
-      "bytes": 1178,
-      "sha256": "3610171be13ba73f3f22f623850e7106c916484eae34cd7de8e49020fe95948f"
-    },
-    {
-      "path": "docs/STATUS_FIX33_PROMOTED_RU.md",
-      "bytes": 1052,
-      "sha256": "ce5e63d01a490c4d8f327e916fd33754b5cd30520b71ceece239794c3a1d36b2"
-    },
-    {
-      "path": "docs/STATUS_RU.md",
-      "bytes": 278,
-      "sha256": "b98018986bb499143d911de8c92ec7a0be8540a06818002833f0c671fc6569d3"
-    },
-    {
-      "path": "docs/TEST_MATRIX_RU_2026-09-26.md",
-      "bytes": 3462,
-      "sha256": "3af017633afc30d555ce2c5e0370b2ad979503a43641109389365d42496347e2"
-    },
-    {
-      "path": "docs/UPSTREAM_MERGE_GUIDE_2026-11-13_RU.md",
-      "bytes": 20449,
-      "sha256": "763fd588a62901f32c946e0d79f86bf6b6323b2fe420d53a33d7027af1ce5a76"
-    },
-    {
-      "path": "docs/WEBSOCKET_SERVER_RU.md",
-      "bytes": 8487,
-      "sha256": "8c8e1c10af991edd077b87e6523c4eca2eff8aecac7767f2f91b0640de58a7ee"
-    },
-    {
-      "path": "docs/WORK_REPORT_RU_2026-09-26.md",
-      "bytes": 6654,
-      "sha256": "440fa26cd552f1ffd409e83b5bf8466497c41eda8613937b3a17849090c1e0ce"
-    },
-    {
-      "path": "ESP8266_OTA_HEADER_FIX_20261113_RU.md",
-      "bytes": 2338,
-      "sha256": "fdeb2cc65cdeb3d1d3d8c768be648e2360acece13f01fa642708d64738e2c70a"
-    },
-    {
-      "path": "examples/MQTT_Broker_Service/MQTT_Broker_Service.ino",
-      "bytes": 2391,
-      "sha256": "b9129e14fb6bd3a8c41569e5efc459e9ce930ff65613a101d200dc21ef622e41"
-    },
-    {
-      "path": "examples/MQTT_Runtime_Gate_EN/MQTT_Runtime_Gate_EN.ino",
-      "bytes": 4721,
-      "sha256": "22b5f93be9f39c7d64e98ce7830c539c8353d9e28800cef908f94f7984f0dd75"
-    },
-    {
-      "path": "examples/MQTT_Runtime_Gate_RU/MQTT_Runtime_Gate_RU.ino",
-      "bytes": 5040,
-      "sha256": "5fe18163b82d939af66a9b00463375d1af61ea4ea878b4ade95e266b1980f13b"
-    },
-    {
-      "path": "examples/PhoneWebTest/PhoneWebTest.ino",
-      "bytes": 11595,
-      "sha256": "9a229685a6ec783cfe3acff860c5b9faada9790195c10ca1667937d2658ff3f1"
-    },
-    {
-      "path": "examples/RMII_Standalone_Network/RMII_Standalone_Network.ino",
-      "bytes": 1414,
-      "sha256": "3424781e8a6d2eee521bb76b68257f0ed7ce473418458ccc7f829d8ebe7a8f77"
-    },
-    {
-      "path": "examples/WebSocket_Echo/WebSocket_Echo.ino",
-      "bytes": 3894,
-      "sha256": "3740a56e3903b39ae8d044503bee4ab1304984e31f4525bfc350d8d25e7279bc"
-    },
-    {
-      "path": "examples/WiFi_TCP_Interim_Gate_EN/WiFi_TCP_Interim_Gate_EN.ino",
-      "bytes": 2696,
-      "sha256": "c8fe4333bb4df60c05d5845ce70899bdeb16b20d9621fdd9acc4a8a023856615"
-    },
-    {
-      "path": "examples/WiFi_TCP_Interim_Gate_RU/WiFi_TCP_Interim_Gate_RU.ino",
-      "bytes": 3043,
-      "sha256": "2336d455524fad69547f1cbbd76e94e572ca4fa551b1977ce8493a1b334fd4f7"
-    },
-    {
-      "path": "keywords.txt",
-      "bytes": 15568,
-      "sha256": "0c93bc36e1853e5095bc63808ad1b897cc87eada614ea8ceebfea1f3970d3b5a"
-    },
-    {
-      "path": "library.properties",
-      "bytes": 542,
-      "sha256": "abc62e772b0c4c1ffd11c3aa3617ffd7033cb5dc43ea4288d7fb3f1376ab75b9"
-    },
-    {
-      "path": "MERGE_FLPROG_NETWORK_RU.md",
-      "bytes": 9588,
-      "sha256": "84b9d78b90317d11ff86e539b562cbc99fa85a11e7db878e0e0654d8c6fe40c2"
-    },
-    {
-      "path": "README_EN.md",
-      "bytes": 2213,
-      "sha256": "72e1b62984b307db5962f2a88e4c746b50371dcf9fca1e26b82397b2c46863db"
-    },
-    {
-      "path": "README_RU.md",
-      "bytes": 5162,
-      "sha256": "e4aa516d45cf4cea52526b949321339ba97c25ff366c8e2fa7ba8d9ac9d62efc"
-    },
-    {
-      "path": "README.md",
-      "bytes": 935,
-      "sha256": "d7c4ab73aa008f2abca2cf823c3ec8aff23289c08d716b957d36a0ebd5b8f18b"
-    },
-    {
-      "path": "src/abstract/flprogAbstractTcpInterface.h",
-      "bytes": 2080,
-      "sha256": "85012bd4983129274c65be8f82e325d82553ea266980c8c7d11fac37d3459224"
-    },
-    {
-      "path": "src/avr/flprogAvrWiznetLite.h",
-      "bytes": 11006,
-      "sha256": "0a65d4ae9d169062cce931b690062fd9c03bbc62385dd8b6ff49489dd57c14f4"
-    },
-    {
-      "path": "src/bridge/FLProgBridgeProtocol.h",
-      "bytes": 6685,
-      "sha256": "cc0f96e8b22e26f25695fbde77eee1f72d7540f0d662bf114006b6426ec63222"
-    },
-    {
-      "path": "src/bridge/FLProgBridgeTcpClient.h",
-      "bytes": 2022,
-      "sha256": "42eebce88ac1e17a575bf6045bcb3a4cb9c628e1c456d7d33e5ae2dab1effd14"
-    },
-    {
-      "path": "src/bridge/FLProgTcpBridge.h",
-      "bytes": 2912,
-      "sha256": "47f7a733c50856f455a82236ad1396b7015e72241f00e3de1154ecf32f1b565d"
-    },
-    {
-      "path": "src/device/flprogNetworkDeviceRegistry.cpp",
-      "bytes": 8199,
-      "sha256": "91dc24efd28c0a3d723fe2cd4ba54dc092719a34ec640f690c711bbc0e4629f8"
-    },
-    {
-      "path": "src/device/flprogNetworkDeviceRegistry.h",
-      "bytes": 7172,
-      "sha256": "50fca58ea7a2ca0a3b8de7e4ac85ee49557b7fc53657904e33c0e846f229e8c3"
-    },
-    {
-      "path": "src/flprogEthernet.h",
-      "bytes": 1437,
-      "sha256": "2f52497049cf05ed9aa085516de8ad50fe997ce7d8d1daa1aa6d6d9d288bb41e"
-    },
-    {
-      "path": "src/FLProgMqttBridgeTransport.h",
-      "bytes": 1532,
-      "sha256": "6d1263424b88a7f600ecd6f30a005ad5edcd245458e7adb16f4a21140ca4142e"
-    },
-    {
-      "path": "src/flprogMqttUserBlocks.h",
-      "bytes": 4065,
-      "sha256": "457f02263d858b080a40631711e521e8d33296dcb38491a158239e788402c279"
-    },
-    {
-      "path": "src/flprogNetwork.cpp",
-      "bytes": 99856,
-      "sha256": "2e6bab6d94dabce045f56b081514cca06ac1baa42743927d8dfe50a33a399264"
-    },
-    {
-      "path": "src/flprogNetwork.h",
-      "bytes": 82004,
-      "sha256": "8990dfda3d9e6ba1fdef979f2c2905c5fbfecff9b9d75583b26c48fb5632ae3f"
-    },
-    {
-      "path": "src/flprogNetworkOpticalStub.h",
-      "bytes": 1040,
-      "sha256": "6c733e7ed6bd51a741e13e9a9f4e3e329f532b886a63cfcc8ecea49bdc8a27f9"
-    },
-    {
-      "path": "src/flprogNetworkPlatform.h",
-      "bytes": 11271,
-      "sha256": "6f9c2dc59e2147b6d3d2ed4b52ec141cce921b67252c94da69ea0a29530f45a4"
-    },
-    {
-      "path": "src/flprogNetworkProfile.h",
-      "bytes": 4823,
-      "sha256": "68657933c1d9eefb78e6c8b7411589d8ee84ec3909efac8e854615f923847a21"
-    },
-    {
-      "path": "src/flprogNTP.h",
-      "bytes": 3127,
-      "sha256": "d81a785bf2c95ea48ec308c5938cdb64f07b7fe9d046f5a03b4ac715b64118b5"
-    },
-    {
-      "path": "src/flprogNtpUserBlocks.h",
-      "bytes": 2475,
-      "sha256": "c5479229327705e0fb9770b541e67029d5a794322bc168bd55b498701e9f43c7"
-    },
-    {
-      "path": "src/flprogOTA.h",
-      "bytes": 2209,
-      "sha256": "071487c835a7c7e88beed6ce11784fbd198fe9421257039ebf804bbc39dc8492"
-    },
-    {
-      "path": "src/flprogOtaBoardIdentity.h",
-      "bytes": 2396,
-      "sha256": "e6b6e007c6f1172171e7c28400f3b6e0548f406c316c751692e1785b34a4f0ea"
-    },
-    {
-      "path": "src/flprogOtaUniversalBlock.h",
-      "bytes": 7374,
-      "sha256": "97cbcd7c1fbf515edb088cce7e8358f8d55c3501f2986a0de4e633d913b911f7"
-    },
-    {
-      "path": "src/flprogRtHwEthernet.h",
-      "bytes": 3787,
-      "sha256": "3ced4e2316426532a193bb324821f482f33812a4d09563d4eb1c8c529280518b"
-    },
-    {
-      "path": "src/flprogWebServer.h",
-      "bytes": 2615,
-      "sha256": "9d5286c1019bd035fd51afb554321d505b9327fe8f06bc4af644084a491cdb36"
-    },
-    {
-      "path": "src/hardware/flprogRmiiEthernet.cpp",
-      "bytes": 15628,
-      "sha256": "eb3565f948428abc087a04872460f2969fe94ca614100862a6301420e2b734bf"
-    },
-    {
-      "path": "src/hardware/flprogRmiiEthernet.h",
-      "bytes": 6691,
-      "sha256": "ebd672ee03f89cb071111c74e258bd3c0b9d79bb219a51cb105f6c2d4e3361a2"
-    },
-    {
-      "path": "src/hardware/flprogSpiArbiter.cpp",
-      "bytes": 4725,
-      "sha256": "7ea985981a49c7b701de5a5e69f6efec46fcf6d6e32083d1da1cd8d5c45e8367"
-    },
-    {
-      "path": "src/hardware/flprogSpiArbiter.h",
-      "bytes": 4035,
-      "sha256": "c224df25c49c785016c9340b852f31d4851d7b96e75bcbe899a37eeac3b1abcb"
-    },
-    {
-      "path": "src/hardware/flprogSpiBackend.cpp",
-      "bytes": 9590,
-      "sha256": "c7b927d5a7dcfe92526d03271db50c6bf1e30bde773f9b0bfa837aee1a240c37"
-    },
-    {
-      "path": "src/hardware/flprogSpiBackend.h",
-      "bytes": 14820,
-      "sha256": "7a75110840b4c225761f46a9bd5ce9b8a0fa66b3ff556be66ad45f0437e4174b"
-    },
-    {
-      "path": "src/hardware/flprogWiznetHardware.cpp",
-      "bytes": 46175,
-      "sha256": "280736f1da82bb5ddaa970a9ac86c7a50c5aa19596c9c8d5195c3c41b6d3b347"
-    },
-    {
-      "path": "src/hardware/flprogWiznetHardware.h",
-      "bytes": 17914,
-      "sha256": "c0846a35458bcea195ac325506d03a88ed9861ae22317edae02542468c7ad02e"
-    },
-    {
-      "path": "src/protocol/flprogNetworkArpProbe.cpp",
-      "bytes": 19005,
-      "sha256": "1ed74d40e860314b9a51cc74a0a7239d101d895b24190d6fe78b299e754c4af1"
-    },
-    {
-      "path": "src/protocol/flprogNetworkArpProbe.h",
-      "bytes": 6883,
-      "sha256": "58f7cd21e6fa4fe55d47137eeb62c16470f12ffd00650a759663283bd0d3c936"
-    },
-    {
-      "path": "src/protocol/flprogNetworkDhcp.cpp",
-      "bytes": 39778,
-      "sha256": "cde33948d71816cd7e36383d7b0b9b70dc6d239cdc935d61c68fc65ad67df1ae"
-    },
-    {
-      "path": "src/protocol/flprogNetworkDhcp.h",
-      "bytes": 19569,
-      "sha256": "f060f14304a12035881d14f013660dd1746b0981f3133574752921a057ce7d50"
-    },
-    {
-      "path": "src/protocol/flprogNetworkDns.cpp",
-      "bytes": 26510,
-      "sha256": "f31ab51cf366aa556c848494eda42286dfaf1d02762cd7beadb45296a0f373e6"
-    },
-    {
-      "path": "src/protocol/flprogNetworkDns.h",
-      "bytes": 10689,
-      "sha256": "4e85a6ef170ee62b5d24002eb231f422ebafd0850b2167147e7b14f81b8f5507"
-    },
-    {
-      "path": "src/protocol/flprogNetworkMacRaw.cpp",
-      "bytes": 15129,
-      "sha256": "8a1bf17664664a45f1934a3b21b5a7fbfde63649a9712e348c41d18b8119fc69"
+      "path": "src/service/flprogNetworkOtaSha256.h",
+      "bytes": 4459,
+      "sha256": "a0862b27421fe7b78ad0dcb93d37bea5dcd9306c07bf048f06ee837d7a7954bb"
     },
     {
       "path": "src/protocol/flprogNetworkMacRaw.h",
@@ -603,8 +158,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkTcpClient.cpp",
-      "bytes": 42305,
-      "sha256": "7f2fcaee2ec119d4e4b0760808f5af66e2cf9e6647b5662ba4cf0fcc7590e470"
+      "bytes": 43914,
+      "sha256": "4f78e602258fa83cdd9f674d5dc3940596959296d2bb1ff8956d2b34cac98e0f"
     },
     {
       "path": "src/protocol/flprogNetworkTcpClient.h",
@@ -613,8 +168,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkTcpServer.cpp",
-      "bytes": 50683,
-      "sha256": "7f09cd5f3106b47fab14f2d1bd38837712ed415bb39de3a38ffe5f4e96d7b5be"
+      "bytes": 52666,
+      "sha256": "267528650b39cd7bcfd541328a7451366171025483ff907cc7f6a69fd978d4b1"
     },
     {
       "path": "src/protocol/flprogNetworkTcpServer.h",
@@ -623,8 +178,8 @@
     },
     {
       "path": "src/protocol/flprogNetworkUdp.cpp",
-      "bytes": 47829,
-      "sha256": "66421ab5f3f11e99d77c8f0c3cdfc92adc6f98a1c510e3850b15142017bfc76e"
+      "bytes": 50220,
+      "sha256": "1fe3356527cbf4bcc505f8ef7b3509428c138fb74398e83ed178bbcd2cb331ac"
     },
     {
       "path": "src/protocol/flprogNetworkUdp.h",
@@ -633,8 +188,8 @@
     },
     {
       "path": "src/protocol/flprogStm32TcpBackend.cpp",
-      "bytes": 15455,
-      "sha256": "2b32f3715879ad6848b52f463e5f45a4abde549e84650b80abfdcc495b555521"
+      "bytes": 16089,
+      "sha256": "8c2d5079e9e12c9ba7a5f17a3290f6a7c74c639e460b1ffdb4a713b0304d8437"
     },
     {
       "path": "src/protocol/flprogStm32TcpBackend.h",
@@ -643,13 +198,13 @@
     },
     {
       "path": "src/protocol/flprogStm32UdpBackend.cpp",
-      "bytes": 4656,
-      "sha256": "1944b55c75cb386118d7e53196fb49fb3411efe093303bfeec4b4b399ee54495"
+      "bytes": 4830,
+      "sha256": "188c8eeca460907282f8a78f1d0941c59cb9994d50fd58aeacce85cbc94e1ba0"
     },
     {
       "path": "src/service/flprogNetworkHttpClient.cpp",
-      "bytes": 29368,
-      "sha256": "408aa7be2ecb442b8bb91ba1b565da650142e8e68eee3e82efcab7459a1b1598"
+      "bytes": 30423,
+      "sha256": "672a92e88eb2b378e44d4868e5b83759a83b1a01e84d9408eb8102414943773f"
     },
     {
       "path": "src/service/flprogNetworkHttpClient.h",
@@ -658,8 +213,8 @@
     },
     {
       "path": "src/service/flprogNetworkHttpServer.cpp",
-      "bytes": 109030,
-      "sha256": "7355aaa72626d9ff63c674c96f415762bc03da2f64a035e37b266cd99f2dc536"
+      "bytes": 113041,
+      "sha256": "9adbf4d6c1b29985c9d4951e4efcbdbe9eaf30b3465b9dbd2b4157f0c979ef3e"
     },
     {
       "path": "src/service/flprogNetworkHttpServer.h",
@@ -668,8 +223,8 @@
     },
     {
       "path": "src/service/flprogNetworkMqttBlockBridge.cpp",
-      "bytes": 802,
-      "sha256": "e1fc6b584546dea14dca5f799f2afc48ec586593518f4f603618aa5cb74dda90"
+      "bytes": 829,
+      "sha256": "efc6874a80b4b627a1ee079138c7d1d41b36c0b40608f844424762aa077fbae4"
     },
     {
       "path": "src/service/flprogNetworkMqttBlockBridge.h",
@@ -693,8 +248,8 @@
     },
     {
       "path": "src/service/flprogNetworkMqttClient.cpp",
-      "bytes": 36349,
-      "sha256": "d1236d58a69c757894d8129d65d44629021db7789ce48d4fbe03240b61866522"
+      "bytes": 37555,
+      "sha256": "56638ff83eea537bba52c35ae69d8b131edec420667d98c905a7e7069e41fab1"
     },
     {
       "path": "src/service/flprogNetworkMqttClient.h",
@@ -703,8 +258,8 @@
     },
     {
       "path": "src/service/flprogNetworkNtp.cpp",
-      "bytes": 18889,
-      "sha256": "d798680a42cc71f8bc8f932ebdbe60be94ff72dbb519e3618d86eb13107fc4ec"
+      "bytes": 19743,
+      "sha256": "51b1c7ca3984d3a2b10267516917eebfad095094ad43859b2fbce390ead623ab"
     },
     {
       "path": "src/service/flprogNetworkNtp.h",
@@ -713,8 +268,8 @@
     },
     {
       "path": "src/service/flprogNetworkOta.cpp",
-      "bytes": 12828,
-      "sha256": "ff2185e5fa8121bc28ee7571eebb21411db0b10c6e516f07208199e42d309abc"
+      "bytes": 13301,
+      "sha256": "44063640a174f38daf55138e45afb9b511643728718cfc9f5996a6c4d86ff720"
     },
     {
       "path": "src/service/flprogNetworkOta.h",
@@ -722,224 +277,14 @@
       "sha256": "75752b10eb19f06f5a645417f64b70b2b722205e2c0d3ae7cb49e686ffce8d3a"
     },
     {
-      "path": "src/service/flprogNetworkOtaSha256.h",
-      "bytes": 4459,
-      "sha256": "a0862b27421fe7b78ad0dcb93d37bea5dcd9306c07bf048f06ee837d7a7954bb"
-    },
-    {
       "path": "src/service/flprogNetworkOtaStm32Wiznet.cpp",
-      "bytes": 22150,
-      "sha256": "e41f8c1e2f81ced35ab62941107b532ae355afd310159882f24a3171d5ab2c60"
-    },
-    {
-      "path": "src/service/flprogNetworkOtaStm32Wiznet.h",
-      "bytes": 3814,
-      "sha256": "92ae9f07708c89bda2529756d26ce3d50f7418de3b9d2ab7119e77701c17e9ef"
-    },
-    {
-      "path": "src/service/flprogNetworkOtaWiznet.cpp",
-      "bytes": 14759,
-      "sha256": "c4fa1cdb7aee33a587f9178577ecb7eac050a68a95d2bb839e7112c21b0e723b"
-    },
-    {
-      "path": "src/service/flprogNetworkOtaWiznet.h",
-      "bytes": 2764,
-      "sha256": "830dd11e70b1132659f0ac88582f77a1a88c72d35871126eecdc53ee12fbb10a"
-    },
-    {
-      "path": "src/service/flprogNetworkService.cpp",
-      "bytes": 2418,
-      "sha256": "5047898424add8650e5f0037e219cbd139d7c31e6985b61c57049bb6766685e5"
-    },
-    {
-      "path": "src/service/flprogNetworkService.h",
-      "bytes": 3062,
-      "sha256": "f6d10eb43c3ba1bfbd1dfd7b157c2092b54ae05a00838536f117198d70fd6878"
-    },
-    {
-      "path": "src/service/flprogNtpTimeZone.h",
-      "bytes": 4568,
-      "sha256": "ff337a662b189863cfcbfbcdd6d68b5ecc7414e1187fd54ad42585f30d3819b6"
-    },
-    {
-      "path": "src/service/flprogStm32OtaFlash.h",
-      "bytes": 3220,
-      "sha256": "327a4b32938ee88c08d6605d78cfede3ac4f69c64c55bb1ad374625619ca5364"
-    },
-    {
-      "path": "src/socket/flprogNetworkSocket.cpp",
-      "bytes": 30891,
-      "sha256": "979b43818ca3ae1813a83299ab3caed6f4781eb03aed5ddb16089a8bdfe7ceec"
-    },
-    {
-      "path": "src/socket/flprogNetworkSocket.h",
-      "bytes": 20235,
-      "sha256": "e8847346cebdf4df94ac227e794f9c08bb380fe87076577d21538d13f2e1a323"
-    },
-    {
-      "path": "src/socket/flprogSocketBackends.cpp",
-      "bytes": 28835,
-      "sha256": "d4a816a91aa8fb7fe83b696180e7e365df98629263eece6316537274d908146f"
-    },
-    {
-      "path": "src/socket/flprogSocketBackends.h",
-      "bytes": 12920,
-      "sha256": "f553c054d0b91ebeb0685368000b7aab33081d11948c63d654f9f49f00a5252c"
-    },
-    {
-      "path": "src/tcp/flprogEthernetClient.cpp",
-      "bytes": 9863,
-      "sha256": "185dca36c826ff97e1220768785a4db3783fac6daa5dfcd740a251a8af163db6"
-    },
-    {
-      "path": "src/tcp/flprogEthernetClient.h",
-      "bytes": 7343,
-      "sha256": "a77a08ce4757ad990e8d7d3eead22629542dfd01d1ebb1200ba16fb8682ef234"
-    },
-    {
-      "path": "src/tcp/flprogEthernetServer.cpp",
-      "bytes": 9352,
-      "sha256": "e7e82ffe32ccc9520545b95c42d292b8311be7b69d1d4f0ee9644d5e1fac37a4"
-    },
-    {
-      "path": "src/tcp/flprogEthernetServer.h",
-      "bytes": 4956,
-      "sha256": "ee136bbbabe7014754582ce7ee85357102d9b00bdff1cf9825730372734f328f"
-    },
-    {
-      "path": "src/transport/flprogNetworkOpticalStub.h",
-      "bytes": 2740,
-      "sha256": "c7d0d00d84df7d4ff765879c759cf241abc55d7eac531044c8e02f2158072fcf"
-    },
-    {
-      "path": "src/transport/flprogNetworkTransport.cpp",
-      "bytes": 22291,
-      "sha256": "4dbf323e717978905894e65599aeb0734926e2d356b8d60d40e450212a6434ae"
-    },
-    {
-      "path": "src/transport/flprogNetworkTransport.h",
-      "bytes": 19392,
-      "sha256": "4086e2809e6ac613dd72f966007ee9bb9e44b503b9b2e62d8280a8b9cf013106"
-    },
-    {
-      "path": "src/udp/flprogDns.cpp",
-      "bytes": 11688,
-      "sha256": "bbfa70d0dd002558ed5897f39768e5c53555fae12453756567f0a2ea7c5b4050"
-    },
-    {
-      "path": "src/udp/flprogDns.h",
-      "bytes": 7089,
-      "sha256": "1fc899a8848d5682a6106b16c6492537530a5f5734aeea3cf10f39e7c29485fd"
-    },
-    {
-      "path": "src/udp/flprogUdp.cpp",
-      "bytes": 8784,
-      "sha256": "cbca7d9702f21c2aa52e40f8b970bf49f2f58fd1f11e6414ee4a711ef7db1eee"
-    },
-    {
-      "path": "src/udp/flprogUdp.h",
-      "bytes": 6250,
-      "sha256": "d0bf0860c3f0a9bc9eb01c21e588996e5ae94ffb4dcc7dc60cc841c41db08e9e"
-    },
-    {
-      "path": "tests/avr_lite/build_acceptance.ps1",
-      "bytes": 1333,
-      "sha256": "ae325fd1058d8a0a92a2c96fe1f22965f1df6d5a88f6898ddc01581298135d4b"
-    },
-    {
-      "path": "tests/avr_lite/fake/include/Arduino.h",
-      "bytes": 594,
-      "sha256": "6695652d48536307553a498706c3f4a39a0f9d0a160d7d9999c27cf181e83a44"
-    },
-    {
-      "path": "tests/avr_lite/fake/include/Ethernet.h",
-      "bytes": 1485,
-      "sha256": "e4eb88bb2d61fd3b050d7d2c19ea5daeec4a5776bd6b2071408be35b555b980c"
-    },
-    {
-      "path": "tests/avr_lite/fake/src/avr_lite_fake_test.cpp",
-      "bytes": 3218,
-      "sha256": "3830f3610b92c4294cf084ef55077e072bb0190b60acdfa54df59765be05641e"
-    },
-    {
-      "path": "tests/avr_lite/GeneratedTemplateSmoke/GeneratedTemplateSmoke.ino",
-      "bytes": 333,
-      "sha256": "99d5b53ad51f987c2a64c6b5e418f3c9ab857a1ed3fa5d844cc530a7567ee275"
-    },
-    {
-      "path": "tests/avr_lite/README.md",
-      "bytes": 1931,
-      "sha256": "25b6e842da943fa716afe1cc47184064ab4d406a016ffd83872f500cde45efb1"
-    },
-    {
-      "path": "tests/avr_lite/StaticSocketSmoke/StaticSocketSmoke.ino",
-      "bytes": 923,
-      "sha256": "23ef5791e8279b09825dd3d4eb0e5aa2c7a6f6a05bf343d16c727653e37b2e40"
-    },
-    {
-      "path": "tests/check_esp8266_wiznet_ota_header.py",
-      "bytes": 1627,
-      "sha256": "0fda4e8a3081011977bff6ecc70588945a1ce2d7d3ff77a5eb2c5941d870fb0d"
-    },
-    {
-      "path": "tests/check_keywords.py",
-      "bytes": 2802,
-      "sha256": "5537d3c10a410d6d48aa43f89b7464d7ba2901f39bb01e6e1c0da0de235644d1"
-    },
-    {
-      "path": "tests/check_rmii_interface.py",
-      "bytes": 6842,
-      "sha256": "1b6ae02b6ebac07aa75c2bc06a85abc7db8548636663b58203aad8b500b37a55"
-    },
-    {
-      "path": "tests/check_rmii_wifi_only_profile.py",
-      "bytes": 1895,
-      "sha256": "5eb7870fd84c977857786b2198d4fbe156391ff2dc92f6742f84ab2e0a0e16ad"
-    },
-    {
-      "path": "tests/check_rthw_spi.py",
-      "bytes": 2888,
-      "sha256": "5e5bedb48649be6c78f4e2d15f210f805f294fb12caa3d35b15de35530e3bb1b"
-    },
-    {
-      "path": "tests/check_setters.py",
-      "bytes": 13910,
-      "sha256": "af3db7705a1e82fdf14d7d6f244965b69e574bd46a5ce08416d81135b4e4e588"
+      "bytes": 22802,
+      "sha256": "74e8e7c74c0b50a76b13ef944acc954817b239f7e4554578b18f82e8d87108a3"
     },
     {
       "path": "tests/check_typed_registry.py",
-      "bytes": 6770,
-      "sha256": "598bcacfe9c282149c3a87b561eac8adf42f8a1cc6fa8b5ad59cc398ed8e33f7"
-    },
-    {
-      "path": "tests/compile/DualHttpProbe/DualHttpProbe.ino",
-      "bytes": 1939,
-      "sha256": "01070a402ea263fbfa2176733314b99d201cdf0bc067beefd09990915df9dcb8"
-    },
-    {
-      "path": "tests/compile/ESP8266_COMPACT_HTTP_GATE/ESP8266_COMPACT_HTTP_GATE.ino",
-      "bytes": 296,
-      "sha256": "ae2801ce48f626297bd299a55f9d10c1e484e46e0d05c0f54ab32ec23579abb7"
-    },
-    {
-      "path": "tests/compile/HttpOnly/HttpOnly.ino",
-      "bytes": 405,
-      "sha256": "91596b08adb3aa03d2f8669a6a3c147fe0e14ac6d23d1fa2a72ea6572ad949b6"
-    },
-    {
-      "path": "tests/compile/MegaMqttBrokerProfile/MegaMqttBrokerProfile.ino",
-      "bytes": 471,
-      "sha256": "a284bf01a1bc60e637992c6050e7c58c48e542e61e28b06af768cdee02004fde"
-    },
-    {
-      "path": "tests/compile/MegaWiznetModbus/MegaWiznetModbus.ino",
-      "bytes": 490,
-      "sha256": "9117672d265e69775f34d23a8e506c27f40bafa5ee9f2561f1227f7db03d6136"
-    },
-    {
-      "path": "tests/compile/NetworkCompile/NetworkCompile.ino",
-      "bytes": 1158,
-      "sha256": "6fbff6343fd2661d3e428c25a84531b8b8fabef8c68664f206896d4b02325ab9"
+      "bytes": 7034,
+      "sha256": "4fa1e0def893481c92c9ff73a8a58ad3ae5a4e6c82500135b1c7e72b5c0a83e9"
     },
     {
       "path": "tests/dhcp_begin_failure_status.test.js",
@@ -952,24 +297,164 @@
       "sha256": "424dde59b9257528f401edb7a7d8c2ca8e4f3bbaa4aa44d18aa79852ee6f557a"
     },
     {
+      "path": "tests/compile/MegaMqttBrokerProfile/MegaMqttBrokerProfile.ino",
+      "bytes": 471,
+      "sha256": "a284bf01a1bc60e637992c6050e7c58c48e542e61e28b06af768cdee02004fde"
+    },
+    {
+      "path": "tests/compile/MegaWiznetModbus/MegaWiznetModbus.ino",
+      "bytes": 491,
+      "sha256": "7f090892a2f1c781126550ab66fd2748ac50a02923c850de5871fcf805fa1ff1"
+    },
+    {
+      "path": "tests/compile/NetworkCompile/NetworkCompile.ino",
+      "bytes": 1190,
+      "sha256": "69c7195a787d579454a99c5795e264c240a8c85b0d3d781ee5c0af72f286891b"
+    },
+    {
       "path": "tests/fixtures/http28_loopback_harness.js",
-      "bytes": 21669,
-      "sha256": "583ccc4f8eaeaf9ffbb3d611b2741a3995f0a9567edd15b9a7b19012d6f2dac7"
+      "bytes": 29489,
+      "sha256": "f544d093cdd8249e7dddeb556e417f62d00c5fb838856995ad4fc7ee8a8c2589"
+    },
+    {
+      "path": "tests/MqttBrokerQos12ServiceCompile/MqttBrokerQos12ServiceCompile.ino",
+      "bytes": 751,
+      "sha256": "72bca260734378b8c50936b2607a3ea77c40d4966f301b2b025d8421057abf15"
+    },
+    {
+      "path": "tests/MqttBrokerUnsupportedGuard/MqttBrokerUnsupportedGuard.ino",
+      "bytes": 249,
+      "sha256": "7c8d837574100f170ad5b2f8f4851cf4cc07cf67be4b3247e5a6e98081ade3d4"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/flprog_network_build_profile.py",
+      "bytes": 28245,
+      "sha256": "5d32fe3715a81721bfcb3af20dea29c374ecc4cc379be08bcbd798942d54cc21"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/install_hook.py",
+      "bytes": 8131,
+      "sha256": "5ac4ffa5762364b58e225c25c06833d8f0c5aea88c10ecc3bac4f51123f6bfff"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/README_RU.md",
+      "bytes": 8546,
+      "sha256": "8b07278c538ed6de0557bf5de1009bc8a0114b647f567203ed5a8b55b59abf81"
+    },
+    {
+      "path": "tools/flprog_network_build_profile/tests/test_profile_hook.py",
+      "bytes": 27221,
+      "sha256": "f4fd2d9ca8fff90473d67fb76b69727da765bdd817485726e9f5ca35a6516f60"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_1/FLProg_Network_MQTT_Core.ubi",
+      "bytes": 30090,
+      "sha256": "82b24b57b7d1e58e5b3ee83c7a51775965e72866d694fc76d823084e11c6640e"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_1/FLProg_Network_MQTT_Publish.ubi",
+      "bytes": 17738,
+      "sha256": "37db1dfe5fa99beb785f5cd173e2433942bd59a765a5c45e3a4646d25749c607"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_1/FLProg_Network_MQTT_Subscribe.ubi",
+      "bytes": 23036,
+      "sha256": "1c892c29b72f75d83a7bbe2ac15ca414cc602d620c3f63381e177b3843d61067"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_1/flprogMqttUserBlocks.h",
+      "bytes": 2788,
+      "sha256": "7936fbb9a8179982adf17049c5cb1227750da0c5753a0df6afc0853b4fe1f612"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_1/README_EN.md",
+      "bytes": 1319,
+      "sha256": "5a42b87a0a316031198658e22dfc34580bfbdc7137b3a9c23437b3bf1a873f9b"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_1/README_RU.md",
+      "bytes": 3430,
+      "sha256": "a5e4e3424deec654a540dca79c35280d585250adb3fa7e3ba632bbdbe789bd24"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/MQTT_PERFORMANCE_RU.md",
+      "bytes": 5281,
+      "sha256": "c158f638203ba84e28b0a75ba7003be7bf57984e825549eb6b6765071ba2f3fb"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/README_RU.md",
+      "bytes": 15768,
+      "sha256": "611c5bfac234e6f3aa3411c722fe42d96bb9ad1ef94bbd96665ccc52a33b40c5"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/Basic/FLProg_Network_MQTT_Core.ubi",
+      "bytes": 47302,
+      "sha256": "b4f68225989c0860a8656375e2fdce8c19ff766803c679391f05ed10ea2dee8d"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/Basic/FLProg_Network_MQTT_Publish.ubi",
+      "bytes": 17738,
+      "sha256": "a19958af492a5b01e5c83ad6e84acb1cb7a98f770e8209d23f9948efd1c743a4"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/Basic/FLProg_Network_MQTT_Subscribe.ubi",
+      "bytes": 23366,
+      "sha256": "6762dbde8ecb47360d04d8339cad2e76e5a156635575b72f3cf95991e54d4689"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/Professional/FLProg_Network_MQTT_Core_Professional.ubi",
+      "bytes": 275310,
+      "sha256": "3024612de3efe39fad1ed6df0983286d56d7995ac84d24640e83ea606098b9da"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/Professional/FLProg_Network_MQTT_Publish_Professional.ubi",
+      "bytes": 110462,
+      "sha256": "6dc53490e940c9965c1ed2cff38a489e511876e6aeb89bbdf2e85f71f775bf05"
+    },
+    {
+      "path": "user_blocks/MQTT_User_Blocks_v0_3/Professional/FLProg_Network_MQTT_Subscribe_Professional.ubi",
+      "bytes": 128310,
+      "sha256": "e7f1539b12dc98c00bee322d9093b1a262229cd9923c825f068f55e466e23835"
+    },
+    {
+      "path": "user_blocks/NTP_TimeZones_v0_1/README_RU.md",
+      "bytes": 10467,
+      "sha256": "456c02c5219d74bf0cfce71a6037356b97ed6f291e9b164b089cac3e39a69614"
+    },
+    {
+      "path": "tests/compile/HttpOnly/HttpOnly.ino",
+      "bytes": 406,
+      "sha256": "9791b684fae6002342f989517bd3ee298520ee4b8df25993287ae7b1fd59be21"
+    },
+    {
+      "path": "tests/compile/ESP8266_COMPACT_HTTP_GATE/ESP8266_COMPACT_HTTP_GATE.ino",
+      "bytes": 296,
+      "sha256": "ae2801ce48f626297bd299a55f9d10c1e484e46e0d05c0f54ab32ec23579abb7"
+    },
+    {
+      "path": "tests/compile/DualHttpProbe/DualHttpProbe.ino",
+      "bytes": 1939,
+      "sha256": "01070a402ea263fbfa2176733314b99d201cdf0bc067beefd09990915df9dcb8"
+    },
+    {
+      "path": "tests/avr_lite/StaticSocketSmoke/StaticSocketSmoke.ino",
+      "bytes": 924,
+      "sha256": "015ddc0e2bd96ca1d98821095514046f954342af14bda5d34f01142758c9160a"
     },
     {
       "path": "tests/http27_host_behavior.test.js",
-      "bytes": 17924,
-      "sha256": "182db7bf63ec11b1674b1b536856127c0bebb1093f26238a6aeae3c9560da2d4"
+      "bytes": 17925,
+      "sha256": "3f59910d72510a612865239e2684e3c1755d0ff687f206dce8ab76f11fdafcf1"
     },
     {
       "path": "tests/http27_regression.test.js",
-      "bytes": 5327,
-      "sha256": "93ed20efc8b71b292158ca24af0edb3008314b782f29d63e9c2cafde40312a65"
+      "bytes": 5328,
+      "sha256": "899e1797bc313ef79b01f9cdd4b33b08bfd09602baf637cfb5e2db45da0a4674"
     },
     {
       "path": "tests/http28_loopback.test.js",
-      "bytes": 1210,
-      "sha256": "6395c0ef81a11a9b71903540314a212b26e16607c63bb25e7ab9628da0f75976"
+      "bytes": 2179,
+      "sha256": "a98cd1ac381463faf4c672d220592ece7cafd35e63f61482af9b7b372fe38028"
     },
     {
       "path": "tests/mqtt_broker_backpressure_acceptance.cpp",
@@ -1017,24 +502,14 @@
       "sha256": "19f0d9ca4612073c59055e5bfd806e50489da9cd82cb64ce2e279d56e79b2e48"
     },
     {
+      "path": "src/protocol/flprogNetworkMacRaw.cpp",
+      "bytes": 15701,
+      "sha256": "e624a02eb8d9df80a90aca697f5bb29862e0522b79c48018e0f4df80cd06821a"
+    },
+    {
       "path": "tests/mqtt_broker_unsupported_guard.test.js",
       "bytes": 2477,
       "sha256": "c41ac465bb56d8bcf07f0ce079d97c70573d3bfa962c7d3dbf1243c57677832e"
-    },
-    {
-      "path": "tests/MqttBrokerQos12ServiceCompile/MqttBrokerQos12ServiceCompile.ino",
-      "bytes": 751,
-      "sha256": "72bca260734378b8c50936b2607a3ea77c40d4966f301b2b025d8421057abf15"
-    },
-    {
-      "path": "tests/MqttBrokerUnsupportedGuard/MqttBrokerUnsupportedGuard.ino",
-      "bytes": 249,
-      "sha256": "7c8d837574100f170ad5b2f8f4851cf4cc07cf67be4b3247e5a6e98081ade3d4"
-    },
-    {
-      "path": "tests/net27_dhcp_behavior.py",
-      "bytes": 2524,
-      "sha256": "a49409cead61625e97d45108ac91c8003d24d834e00947424690ec80c68b00be"
     },
     {
       "path": "tests/net27_regression.test.js",
@@ -1062,94 +537,339 @@
       "sha256": "4ae259a6c394b7dd74f7c7f088d3b8c8bf52684aa1d8e4834f1ad38e8fcb1dc0"
     },
     {
-      "path": "tools/flprog_network_build_profile/flprog_network_build_profile.py",
-      "bytes": 28245,
-      "sha256": "5d32fe3715a81721bfcb3af20dea29c374ecc4cc379be08bcbd798942d54cc21"
+      "path": "tests/websocket_partial_frame.test.js",
+      "bytes": 8257,
+      "sha256": "b5ceb54c5e45644a477f20c3e2e7a44eeebb8b08c3d4c8662df4deba883133e8"
     },
     {
-      "path": "tools/flprog_network_build_profile/install_hook.py",
-      "bytes": 8131,
-      "sha256": "5ac4ffa5762364b58e225c25c06833d8f0c5aea88c10ecc3bac4f51123f6bfff"
+      "path": "tests/avr_lite/build_acceptance.ps1",
+      "bytes": 1334,
+      "sha256": "2725f15b4a5e0f3333a414ad76e2dbef839c75ea616e1e56b0736f63631fd9df"
     },
     {
-      "path": "tools/flprog_network_build_profile/README_RU.md",
-      "bytes": 8542,
-      "sha256": "7d3bab4f243780c6fcf087ffcf4aab6a55c6b772ae27fe63843d63fcd60845bb"
+      "path": "tests/avr_lite/README.md",
+      "bytes": 1933,
+      "sha256": "9aa542983f039dc620cf00122afd3bb87f118f36bbbd549af4d0fcaeccd8140b"
     },
     {
-      "path": "tools/flprog_network_build_profile/tests/test_profile_hook.py",
-      "bytes": 27221,
-      "sha256": "f4fd2d9ca8fff90473d67fb76b69727da765bdd817485726e9f5ca35a6516f60"
+      "path": "tests/avr_lite/fake/include/Arduino.h",
+      "bytes": 595,
+      "sha256": "f4e0c46b2ba6682ce11c548ae49c5b2ad639a3d584fb7513b0cbea224a7c990c"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_1/FLProg_Network_MQTT_Core.ubi",
-      "bytes": 30090,
-      "sha256": "82b24b57b7d1e58e5b3ee83c7a51775965e72866d694fc76d823084e11c6640e"
+      "path": "tests/avr_lite/fake/include/Ethernet.h",
+      "bytes": 1488,
+      "sha256": "121ea4084184c65347cc00ddc6ebe1962f54125a5f0719e97d9a028b0937df8f"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_1/FLProg_Network_MQTT_Publish.ubi",
-      "bytes": 17738,
-      "sha256": "37db1dfe5fa99beb785f5cd173e2433942bd59a765a5c45e3a4646d25749c607"
+      "path": "tests/avr_lite/fake/src/avr_lite_fake_test.cpp",
+      "bytes": 3223,
+      "sha256": "bcc19f6372be94ecfa33a89d6fcedc0866871dd09afa3224cf67ee23d430cee4"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_1/FLProg_Network_MQTT_Subscribe.ubi",
-      "bytes": 23036,
-      "sha256": "1c892c29b72f75d83a7bbe2ac15ca414cc602d620c3f63381e177b3843d61067"
+      "path": "tests/avr_lite/GeneratedTemplateSmoke/GeneratedTemplateSmoke.ino",
+      "bytes": 334,
+      "sha256": "8f756bb09a6c7356007be98676485c50fe5de1d2ca9feb998738b999fbbcafa5"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_1/flprogMqttUserBlocks.h",
-      "bytes": 2721,
-      "sha256": "80676a13aa3be69ca112b5a7c202eae59866e08c15c02e85ab5aecc15c569286"
+      "path": "tests/net27_dhcp_behavior.py",
+      "bytes": 2524,
+      "sha256": "a49409cead61625e97d45108ac91c8003d24d834e00947424690ec80c68b00be"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_1/README_EN.md",
-      "bytes": 1298,
-      "sha256": "5613058de611319e9714d4be0e3505fc465ab655292b3a1267156f32752f3162"
+      "path": "src/protocol/flprogNetworkDns.h",
+      "bytes": 10689,
+      "sha256": "4e85a6ef170ee62b5d24002eb231f422ebafd0850b2167147e7b14f81b8f5507"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_1/README_RU.md",
-      "bytes": 3395,
-      "sha256": "011962942003c67269acab2840ac8ab0bf644c29ecf85e5f5f983e5cba3df545"
+      "path": "src/protocol/flprogNetworkDns.cpp",
+      "bytes": 27699,
+      "sha256": "677966528c27cb8e5b5e2d4899642bda2ab2e176e8032db895ac4f62b8504ed6"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/Basic/FLProg_Network_MQTT_Core.ubi",
-      "bytes": 47302,
-      "sha256": "b4f68225989c0860a8656375e2fdce8c19ff766803c679391f05ed10ea2dee8d"
+      "path": "src/protocol/flprogNetworkDhcp.h",
+      "bytes": 19569,
+      "sha256": "f060f14304a12035881d14f013660dd1746b0981f3133574752921a057ce7d50"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/Basic/FLProg_Network_MQTT_Publish.ubi",
-      "bytes": 17738,
-      "sha256": "a19958af492a5b01e5c83ad6e84acb1cb7a98f770e8209d23f9948efd1c743a4"
+      "path": "docs/COMMENTING_STANDARD_EN.md",
+      "bytes": 724,
+      "sha256": "b028c774809ced38572fdcdc38ba838cc6dc54539b2205a35bed12a4f04326ba"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/Basic/FLProg_Network_MQTT_Subscribe.ubi",
-      "bytes": 23366,
-      "sha256": "6762dbde8ecb47360d04d8339cad2e76e5a156635575b72f3cf95991e54d4689"
+      "path": "docs/COMMENTING_STANDARD_RU_EN.md",
+      "bytes": 2424,
+      "sha256": "486c864707cc16d3c69d498824bf2305c83c07d3d51e64e2b4914cb02b207b53"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/MQTT_PERFORMANCE_RU.md",
+      "path": "docs/COMMENTING_STANDARD_RU.md",
+      "bytes": 1245,
+      "sha256": "6d2cdc5c4af22daf2df576fe6d6e21593ef25b49a73fa4e95ded14c906b887cb"
+    },
+    {
+      "path": "docs/CURRENT_RELEASE_STATUS_EN.md",
+      "bytes": 2385,
+      "sha256": "62040db1a703c75ff89a41347cfa71d8cca7e5b4c3eefb37d62a14a4773c4fef"
+    },
+    {
+      "path": "docs/CURRENT_RELEASE_STATUS_RU.md",
+      "bytes": 20140,
+      "sha256": "11f8af5bbb81fd9f6ca3975630f0981d5866650c715e7f73a992286b1c4e596b"
+    },
+    {
+      "path": "docs/ESP8266_COMPACT_HTTP_FLPROG_PARAMETER_RU.md",
+      "bytes": 4305,
+      "sha256": "5a6c0970a32926a37b6237d1c300ccf0da88face87262ff18f1fa1177c504996"
+    },
+    {
+      "path": "docs/FINAL_RESULT_2026-11-14_RU.md",
+      "bytes": 2110,
+      "sha256": "31e0ea1584a45398e3f5ea9b54ff2e97d9c55a5e2fa7f485de794fc5e78dac66"
+    },
+    {
+      "path": "docs/FIX33_RU.md",
+      "bytes": 2710,
+      "sha256": "340a73e668bd43f098608637edd6b4ce7e63f25c09c42bda2afbf62088142b53"
+    },
+    {
+      "path": "docs/FLPROG_TYPED_DEVICE_EXISTS_RU_2026-11-13.md",
+      "bytes": 3386,
+      "sha256": "ecd0bcd057b48fe15c3fb3603ae2cfbdb1d3a9ee1a5b028932841e2595b8549e"
+    },
+    {
+      "path": "docs/HANDOFF_RU_2026-09-26.md",
+      "bytes": 2437,
+      "sha256": "6d519fd96d5c4803b1a8550625b0e13fbcfe32c926fe04a510626917c5738476"
+    },
+    {
+      "path": "docs/HISTORY_DEV17_PR28_EN.md",
+      "bytes": 2260,
+      "sha256": "3d3c2cdfa02772ae4fe7b1661cf7f09c1aef0a2bb4a3b35133fa4142c33a12fb"
+    },
+    {
+      "path": "docs/HISTORY_DEV17_PR28_RU.md",
+      "bytes": 3763,
+      "sha256": "dd007f3605e77db8ed00644f602c2ddba760305f47cf7f5bbab263fcc928b7a6"
+    },
+    {
+      "path": "docs/HISTORY_DEV27_EN.md",
+      "bytes": 1165,
+      "sha256": "a53853fa49c08b47b1eae7bbcd677dbadb11b6c536e9738641c3db435ec71333"
+    },
+    {
+      "path": "docs/HISTORY_DEV27_RU.md",
+      "bytes": 15088,
+      "sha256": "e7d95d911bd20c259116efab04066426505cee7253ce1010e57e9aa2c6edc9e2"
+    },
+    {
+      "path": "docs/KEYWORDS_AUDIT_2026-11-13_RU.md",
+      "bytes": 4163,
+      "sha256": "010315f7abffab7396f3af3114375b5dfb864c2762d660a6bb71e0d9299f7264"
+    },
+    {
+      "path": "docs/MERGE_RMII_R18_2026-11-20_RU.md",
+      "bytes": 6194,
+      "sha256": "23d5527ff1445690134c1cb933e66c1ebf2164ba8bfeb988cf2f1d49946aa1a2"
+    },
+    {
+      "path": "docs/MERGE_RMII_R18_TESTS_2026-11-20.txt",
+      "bytes": 2970,
+      "sha256": "b3772494326fc83479fc4777a3dc20a3fee8f39713681684158ab9d250a39acd"
+    },
+    {
+      "path": "docs/MQTT_BROKER_DEV27_FIX_RU.md",
+      "bytes": 4803,
+      "sha256": "a7fa066dde2d72732e2398cdc86fe96c35e91db392bf2759201fa56324f1d502"
+    },
+    {
+      "path": "docs/MQTT_BROKER_SERVICE_DEV23_RU.md",
+      "bytes": 6160,
+      "sha256": "ac6468292fd9d324f0382c8990b8e838d0711ec3056498e0452689589ea13237"
+    },
+    {
+      "path": "docs/MQTT_DYNAMIC_RU.md",
+      "bytes": 15768,
+      "sha256": "611c5bfac234e6f3aa3411c722fe42d96bb9ad1ef94bbd96665ccc52a33b40c5"
+    },
+    {
+      "path": "docs/MQTT_PERFORMANCE_RU.md",
       "bytes": 5281,
       "sha256": "c158f638203ba84e28b0a75ba7003be7bf57984e825549eb6b6765071ba2f3fb"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/Professional/FLProg_Network_MQTT_Core_Professional.ubi",
-      "bytes": 275310,
-      "sha256": "3024612de3efe39fad1ed6df0983286d56d7995ac84d24640e83ea606098b9da"
+      "path": "docs/MQTT_RUNTIME_GATE_EN.md",
+      "bytes": 2303,
+      "sha256": "5fd5f59960f07a9ebda7d171641fdc273079d60f2521461ba329cad26c6a2c13"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/Professional/FLProg_Network_MQTT_Publish_Professional.ubi",
-      "bytes": 110462,
-      "sha256": "6dc53490e940c9965c1ed2cff38a489e511876e6aeb89bbdf2e85f71f775bf05"
+      "path": "docs/MQTT_RUNTIME_GATE_RU.md",
+      "bytes": 3179,
+      "sha256": "6e9c8970bffe6f6232c2591d334ec9d0e2342e1aaf58693150b8b4da4f972e3c"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/Professional/FLProg_Network_MQTT_Subscribe_Professional.ubi",
-      "bytes": 128310,
-      "sha256": "e7f1539b12dc98c00bee322d9093b1a262229cd9923c825f068f55e466e23835"
+      "path": "docs/MQTT_USER_BLOCKS_RU.md",
+      "bytes": 3820,
+      "sha256": "49604b6e78582ece21d46dba08a2ba0b4b57429d932b676e4a455771560233ea"
     },
     {
-      "path": "user_blocks/MQTT_User_Blocks_v0_3/README_RU.md",
-      "bytes": 15768,
-      "sha256": "611c5bfac234e6f3aa3411c722fe42d96bb9ad1ef94bbd96665ccc52a33b40c5"
+      "path": "docs/NET27_LIMITATIONS_RU.md",
+      "bytes": 3553,
+      "sha256": "4421276ffb0bb5971ea5258ee30f085cd31cd5ba7ae41c5a0abb0fc7edef5f5f"
+    },
+    {
+      "path": "docs/CHANGELOG_RU.md",
+      "bytes": 4628,
+      "sha256": "16e47c17cc457b8045831c87add564ba987ec00535514baadb26cc9cf568438a"
+    },
+    {
+      "path": "docs/CHANGELOG_EN.md",
+      "bytes": 1957,
+      "sha256": "a17effe923b6a72182a21bb33006a3812751e66164ae6fb6c95cb1d3177cb2bf"
+    },
+    {
+      "path": "docs/BUILD_VERIFICATION_2026-11-14.json",
+      "bytes": 10652,
+      "sha256": "0e2699ea862cfe1e6b3805daa4447771f37d114258d16a713d394adcf673ae33"
+    },
+    {
+      "path": "docs/ARCHITECTURE_SHARED_HTTP_RU.md",
+      "bytes": 3893,
+      "sha256": "7b150b8a6409745dd5df15d4e28403e4132ae97f9e2ebd056c245bef36079290"
+    },
+    {
+      "path": "API_COMPAT_GATE_02_FIX3_RU_EN.md",
+      "bytes": 1132,
+      "sha256": "619b5f0575bf1d4b0abcab74c0ce455719592d610e70a2857a5922f1ae330515"
+    },
+    {
+      "path": "API_COMPAT_GATE_02_RU.md",
+      "bytes": 1687,
+      "sha256": "1f91d977018ceae01deef0fc4687d1a8757e6839dedb5c1c6f61937be5f16365"
+    },
+    {
+      "path": "API_COMPAT_GATE_03_UDP_RU.md",
+      "bytes": 409,
+      "sha256": "c7025bfbd72fa58b4ab1ec817081e7d197691926a1373ce1eb2d5b43879c1972"
+    },
+    {
+      "path": "API_COMPAT_GATE_04_DNS_FIX1_RU.md",
+      "bytes": 1505,
+      "sha256": "f91a678a998d108e6be5049084e46e6d5a6ed77401f4a8613d4b318ebe1f3179"
+    },
+    {
+      "path": "API_COMPAT_GATE_04_DNS_FIX2_RU.md",
+      "bytes": 1184,
+      "sha256": "318bb9a09429efeb3827ac5316084296c5ee3b1d609d72475d9990f87aa6fda4"
+    },
+    {
+      "path": "API_COMPAT_GATE_04_DNS_RU.md",
+      "bytes": 1873,
+      "sha256": "62bb2bcdceca14e1fe64bee46fa14744bf9d52baebf0c9685e07b516dcc126b5"
+    },
+    {
+      "path": "API_FREEZE_DEV16_FIX4_RU.md",
+      "bytes": 1653,
+      "sha256": "f538fc745d8e4d5a0ef9169597254024783df61331f415f50f36de1a27ed2538"
+    },
+    {
+      "path": "COMMENT_REVIEW_RU.md",
+      "bytes": 1821,
+      "sha256": "c6828fadbbdaffec6bc52b751b063199590371e1a7d3c4f7d5bf7c19664e15ea"
+    },
+    {
+      "path": "COMPAT_FIX1_SKIPPING_EVENTS.md",
+      "bytes": 931,
+      "sha256": "c1d54bfa6d5558dea2950a5ea314b7bfcb2c6f0de1807d31425e2ecd212900b5"
+    },
+    {
+      "path": "COMPAT_FIX2_MODBUS_SERVER.md",
+      "bytes": 863,
+      "sha256": "3675ef6537a4820b41ed3f7fb4f5697bddcc602f8d78a511154d6f0af4ff7b7b"
+    },
+    {
+      "path": "COMPAT_FIX3_CONNECTED_REDEFINITION.md",
+      "bytes": 250,
+      "sha256": "bacecc6a24e1b86a6b67bd003c00e480cf1df0f7670aab3234234bb87036b4a8"
+    },
+    {
+      "path": "ESP8266_OTA_HEADER_FIX_20261113_RU.md",
+      "bytes": 2366,
+      "sha256": "98920dbca2b825e998f0b38f48407a1d15ba556a88e147551699f7724c6f6ca3"
+    },
+    {
+      "path": "docs/NETWORK_SETTERS_RU.md",
+      "bytes": 5992,
+      "sha256": "ef1df3174b346e57c3a2c2e4ea5d8e2e5d664b74b42477b3addd4e50df876a4e"
+    },
+    {
+      "path": "keywords.txt",
+      "bytes": 16129,
+      "sha256": "6b66b4d6188da0a4417cac37f748411175af24711e37c32b45271def2a91cbea"
+    },
+    {
+      "path": "MERGE_FLPROG_NETWORK_RU.md",
+      "bytes": 9667,
+      "sha256": "4d51c98a24587d0a1d93dbb12076c6b83367279a1218dde72376ba933db9f957"
+    },
+    {
+      "path": "README_EN.md",
+      "bytes": 2351,
+      "sha256": "7b48c7c19661561f158b317bb8885f2f029e4d5113c956ea2323bedc48f47774"
+    },
+    {
+      "path": "README_RU.md",
+      "bytes": 5420,
+      "sha256": "3454f0cf5a930d08ab275124a2cb8039b5be56895603c367a3c577fa472862be"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1188,
+      "sha256": "6285549d7f7067ec203f8111f5a3e9c41dffafbe81112c0749e66057c03ab890"
+    },
+    {
+      "path": "0900_Развитие/0100_Развитие_Network.md",
+      "bytes": 29271,
+      "sha256": "c2a6a8791a03604b75f5b45c24455d28edc008ea63c69dae660a25f6e99ab0df"
+    },
+    {
+      "path": "0900_Развитие/0200_Изменения_20261105_1.6.md",
+      "bytes": 4546,
+      "sha256": "5f4f0941143eac3b98d8ca5383a73d978267ae8423480092fc5e0fc2fbb71a14"
+    },
+    {
+      "path": "0900_Развитие/0300_Изменения_20261105_1.6.1.md",
+      "bytes": 932,
+      "sha256": "43b273b3619e9ac5cf5a08c3518e5e17e5df411cc2e9f43ff72f280b2e67f9df"
+    },
+    {
+      "path": "0900_Развитие/0400_Изменения_20261105_1.6.2.md",
+      "bytes": 1836,
+      "sha256": "65a033ce82f25bb45c8dba26218bf66c32dfeef249bff73b2dbc36cb1ec0a321"
+    },
+    {
+      "path": "docs/ARCHITECTURE_AUDIT_PR26_RU.md",
+      "bytes": 10986,
+      "sha256": "d0ed51fea5eca94b7421c1f6c354f80da77110fd47170f4ea154db604b897c57"
+    },
+    {
+      "path": "docs/ARCHITECTURE_EN.md",
+      "bytes": 876,
+      "sha256": "938a90275748164227bf74d8c691aaec1ac1b9b4884ed53eb37e0bbcdc07a781"
+    },
+    {
+      "path": "docs/ARCHITECTURE_MAP_RC6.png",
+      "bytes": 1429551,
+      "sha256": "644d244cadc16ee63e5e5676f5651759a72b3e7f5c7cb3eb2568dc3156b295a3"
+    },
+    {
+      "path": "docs/ARCHITECTURE_RU.md",
+      "bytes": 1270,
+      "sha256": "075d5d37b18131cef761136167fcd06c6e5a61f21a73c199cfd408973153ab62"
+    },
+    {
+      "path": "library.properties",
+      "bytes": 542,
+      "sha256": "7f816c49517291513c4c7a85d6c89f910e93c08f433a3cf2f3f2fd448dc00f73"
     },
     {
       "path": "user_blocks/NTP_TimeZones_v0_1/Basic/FLProg_NTP_LocalTime.ubi",
@@ -1157,14 +877,299 @@
       "sha256": "18fbe90949ddbb74d68c7ca26a6fcbfb0584ae565ed81186b9ebf67d3b36e8f4"
     },
     {
+      "path": "docs/NTP_TIMEZONES_RU.md",
+      "bytes": 10467,
+      "sha256": "456c02c5219d74bf0cfce71a6037356b97ed6f291e9b164b089cac3e39a69614"
+    },
+    {
+      "path": "docs/OTA_ETHERNET_RU.md",
+      "bytes": 3374,
+      "sha256": "560c132444148649750d297925add631adac2ce6227a441d4158ab3d5c028863"
+    },
+    {
+      "path": "src/flprogNTP.h",
+      "bytes": 3127,
+      "sha256": "d81a785bf2c95ea48ec308c5938cdb64f07b7fe9d046f5a03b4ac715b64118b5"
+    },
+    {
+      "path": "src/flprogNtpUserBlocks.h",
+      "bytes": 2475,
+      "sha256": "c5479229327705e0fb9770b541e67029d5a794322bc168bd55b498701e9f43c7"
+    },
+    {
+      "path": "src/flprogOTA.h",
+      "bytes": 2209,
+      "sha256": "071487c835a7c7e88beed6ce11784fbd198fe9421257039ebf804bbc39dc8492"
+    },
+    {
+      "path": "src/flprogOtaBoardIdentity.h",
+      "bytes": 2396,
+      "sha256": "e6b6e007c6f1172171e7c28400f3b6e0548f406c316c751692e1785b34a4f0ea"
+    },
+    {
+      "path": "src/flprogOtaUniversalBlock.h",
+      "bytes": 7374,
+      "sha256": "97cbcd7c1fbf515edb088cce7e8358f8d55c3501f2986a0de4e633d913b911f7"
+    },
+    {
+      "path": "src/flprogRtHwEthernet.h",
+      "bytes": 3787,
+      "sha256": "3ced4e2316426532a193bb324821f482f33812a4d09563d4eb1c8c529280518b"
+    },
+    {
+      "path": "src/flprogWebServer.h",
+      "bytes": 2615,
+      "sha256": "9d5286c1019bd035fd51afb554321d505b9327fe8f06bc4af644084a491cdb36"
+    },
+    {
+      "path": "src/abstract/flprogAbstractTcpInterface.h",
+      "bytes": 2080,
+      "sha256": "85012bd4983129274c65be8f82e325d82553ea266980c8c7d11fac37d3459224"
+    },
+    {
+      "path": "src/avr/flprogAvrWiznetLite.h",
+      "bytes": 11007,
+      "sha256": "aa45ff11ab6182aeea1b2a3be2f489d429e959d5636d3713c75f5066d316e8f1"
+    },
+    {
+      "path": "src/bridge/FLProgBridgeProtocol.h",
+      "bytes": 6828,
+      "sha256": "d4fe8989aa4d658340f69ce75014664984bb22d45ef7e2a0dd5b07d0aded87d2"
+    },
+    {
+      "path": "src/bridge/FLProgBridgeTcpClient.h",
+      "bytes": 2050,
+      "sha256": "c341ee56748c37e7c4ef513bc8acfa9db8c4085712e07aefbbb114420851c8ea"
+    },
+    {
+      "path": "src/bridge/FLProgTcpBridge.h",
+      "bytes": 2943,
+      "sha256": "90ca101a40ce9ab36645ed673445f5ec8a730b3c3240770b70149fb003b8456c"
+    },
+    {
+      "path": "src/device/flprogNetworkDeviceRegistry.cpp",
+      "bytes": 8461,
+      "sha256": "4b3f88fc2fbd7599d168bfc46781fbe7ab84ddde6d3e5790be44eafbb96165ee"
+    },
+    {
+      "path": "src/device/flprogNetworkDeviceRegistry.h",
+      "bytes": 7172,
+      "sha256": "50fca58ea7a2ca0a3b8de7e4ac85ee49557b7fc53657904e33c0e846f229e8c3"
+    },
+    {
+      "path": "src/hardware/flprogRmiiEthernet.cpp",
+      "bytes": 16243,
+      "sha256": "fa5fd8ed33139f3057a7696b62fd50b94750a64fa61aea9bca0edf04edf01457"
+    },
+    {
+      "path": "src/hardware/flprogRmiiEthernet.h",
+      "bytes": 6691,
+      "sha256": "ebd672ee03f89cb071111c74e258bd3c0b9d79bb219a51cb105f6c2d4e3361a2"
+    },
+    {
+      "path": "src/hardware/flprogSpiArbiter.cpp",
+      "bytes": 4886,
+      "sha256": "ecebe2d9c124163385fd9d5f86a94118de7b10c6ff598d9400a0fb8adf49ef00"
+    },
+    {
+      "path": "src/hardware/flprogSpiArbiter.h",
+      "bytes": 4035,
+      "sha256": "c224df25c49c785016c9340b852f31d4851d7b96e75bcbe899a37eeac3b1abcb"
+    },
+    {
+      "path": "src/hardware/flprogSpiBackend.cpp",
+      "bytes": 9967,
+      "sha256": "dfd07f23e7ac503a859b8693c024337c2137acb5d806d7ab699d55807854ad77"
+    },
+    {
+      "path": "src/hardware/flprogSpiBackend.h",
+      "bytes": 14820,
+      "sha256": "7a75110840b4c225761f46a9bd5ce9b8a0fa66b3ff556be66ad45f0437e4174b"
+    },
+    {
+      "path": "src/hardware/flprogWiznetHardware.cpp",
+      "bytes": 47941,
+      "sha256": "4be4db01b0c752bab9bf05fa196e7c5bec7582d7ffd4e89eb130333fe89a1e60"
+    },
+    {
+      "path": "src/hardware/flprogWiznetHardware.h",
+      "bytes": 17914,
+      "sha256": "c0846a35458bcea195ac325506d03a88ed9861ae22317edae02542468c7ad02e"
+    },
+    {
+      "path": "src/protocol/flprogNetworkArpProbe.cpp",
+      "bytes": 19685,
+      "sha256": "737956de4edcb2d3258c275c9866edb33b70d19c19c04340fbbb9b8e89fe1b9f"
+    },
+    {
+      "path": "src/protocol/flprogNetworkArpProbe.h",
+      "bytes": 6883,
+      "sha256": "58f7cd21e6fa4fe55d47137eeb62c16470f12ffd00650a759663283bd0d3c936"
+    },
+    {
+      "path": "src/protocol/flprogNetworkDhcp.cpp",
+      "bytes": 41387,
+      "sha256": "291e049949571719523a7546bdee679b997bbac93945aed267e7140ab62860d3"
+    },
+    {
+      "path": "src/flprogNetworkProfile.h",
+      "bytes": 4823,
+      "sha256": "68657933c1d9eefb78e6c8b7411589d8ee84ec3909efac8e854615f923847a21"
+    },
+    {
+      "path": "src/flprogNetworkPlatform.h",
+      "bytes": 11271,
+      "sha256": "6f9c2dc59e2147b6d3d2ed4b52ec141cce921b67252c94da69ea0a29530f45a4"
+    },
+    {
+      "path": "src/flprogNetworkOpticalStub.h",
+      "bytes": 1040,
+      "sha256": "6c733e7ed6bd51a741e13e9a9f4e3e329f532b886a63cfcc8ecea49bdc8a27f9"
+    },
+    {
+      "path": "src/flprogNetwork.h",
+      "bytes": 82004,
+      "sha256": "9b5c6d19f864577076e64f5ae18ea5fea709088e1097d4665509a42e7ac2ee33"
+    },
+    {
+      "path": "docs/PHONE_WEB_TEST_RU.md",
+      "bytes": 4267,
+      "sha256": "223df622094ad1cfe458c6864a51be06136ca186dafd66195411d380aeecfbe1"
+    },
+    {
+      "path": "docs/PR26_HTTP_W5500_OTA_GATE_RU.md",
+      "bytes": 3160,
+      "sha256": "d626a4075a5265c3fd9a5c1c8a62728fa3f40e6d88cf6e0d2581e9f6880e1676"
+    },
+    {
+      "path": "docs/RMII_FLPROG_BLOCK_SPEC_RU.md",
+      "bytes": 7079,
+      "sha256": "a5890107a044ebf82bb411c49566972c629842a7809331aeecfc8a535696fe8c"
+    },
+    {
+      "path": "docs/RMII_STANDALONE_FLPROG_RU_2026-11-17.md",
+      "bytes": 7163,
+      "sha256": "894e96a37cc05561b2c5ff4cb0681ddb1286dbd881fc57bcd07f9c0f9698be29"
+    },
+    {
+      "path": "docs/ROADMAP_RU_2026-09-26.md",
+      "bytes": 5704,
+      "sha256": "b2b9bdf744ae52d131d3a030f7b075885398c240d3bf90155f376b16598ac087"
+    },
+    {
+      "path": "docs/RP2040_CYW43_SOFTAP_DEV25_RU.md",
+      "bytes": 2049,
+      "sha256": "7dee53a25622ee33c07d39970ad980d969d6cfa5c4a5fcefcdef1846f9349431"
+    },
+    {
+      "path": "docs/STATUS_EN.md",
+      "bytes": 1050,
+      "sha256": "e1fa211fb9717577851c0b3cfb196ef3894bf654cc6fd4bf06c7347d4f50cece"
+    },
+    {
+      "path": "docs/STATUS_FIX32_PROMOTED_RU.md",
+      "bytes": 1200,
+      "sha256": "d93696914073bb5842d1e472df5c62be62b7e55164ec72aafadf71bbdf6d2b91"
+    },
+    {
+      "path": "docs/STATUS_FIX33_PROMOTED_RU.md",
+      "bytes": 1072,
+      "sha256": "4fc35226fc06e040b4b0bb83440427d84c02a9f7b0b9050612d7ad88cd60f441"
+    },
+    {
+      "path": "docs/STATUS_RU.md",
+      "bytes": 284,
+      "sha256": "19e7f2e0a385b5feca32dd519316a82f5f7016401445f4bed6957e3114f58673"
+    },
+    {
+      "path": "docs/TEST_MATRIX_RU_2026-09-26.md",
+      "bytes": 3487,
+      "sha256": "c154f00cfb7804f16733be77357b9cee003202b0b81dce0bb6b8c4598866aad7"
+    },
+    {
+      "path": "docs/UPSTREAM_MERGE_GUIDE_2026-11-13_RU.md",
+      "bytes": 20625,
+      "sha256": "6d76cbe6150ea9e43d9373091059a699ba3e58692db4142710ba9c6a76df2b6a"
+    },
+    {
+      "path": "docs/OPTICAL_ARCHITECTURE_STUB_RU.md",
+      "bytes": 1780,
+      "sha256": "98789ee75bb3e3b12038e7b58299055174ae8ecc9083a3c2df10e5705cbc2cb8"
+    },
+    {
+      "path": "docs/WEBSOCKET_SERVER_RU.md",
+      "bytes": 8844,
+      "sha256": "11cc507ac7499520b4243424fc11385f5a1aba42d421e76f14b6b90c06ef5f10"
+    },
+    {
+      "path": "examples/MQTT_Broker_Service/MQTT_Broker_Service.ino",
+      "bytes": 2391,
+      "sha256": "b9129e14fb6bd3a8c41569e5efc459e9ce930ff65613a101d200dc21ef622e41"
+    },
+    {
+      "path": "examples/MQTT_Runtime_Gate_EN/MQTT_Runtime_Gate_EN.ino",
+      "bytes": 4854,
+      "sha256": "0957729e5e2a2aa49b416e3878c553e73079830d9c3aea34bf4364c133f3da97"
+    },
+    {
+      "path": "examples/MQTT_Runtime_Gate_RU/MQTT_Runtime_Gate_RU.ino",
+      "bytes": 5175,
+      "sha256": "41fd029173da1d08efee7b5a3d3613cf82d7a8db9c03ef7e5d4e4929009231bf"
+    },
+    {
+      "path": "examples/PhoneWebTest/PhoneWebTest.ino",
+      "bytes": 11595,
+      "sha256": "9a229685a6ec783cfe3acff860c5b9faada9790195c10ca1667937d2658ff3f1"
+    },
+    {
+      "path": "examples/RMII_Standalone_Network/RMII_Standalone_Network.ino",
+      "bytes": 1445,
+      "sha256": "1b50ec244e66ec3e11272cd11e09cca86ea0b80ac1ed5424a225383575887300"
+    },
+    {
+      "path": "examples/WebSocket_Echo/WebSocket_Echo.ino",
+      "bytes": 3894,
+      "sha256": "3740a56e3903b39ae8d044503bee4ab1304984e31f4525bfc350d8d25e7279bc"
+    },
+    {
+      "path": "examples/WiFi_TCP_Interim_Gate_EN/WiFi_TCP_Interim_Gate_EN.ino",
+      "bytes": 2739,
+      "sha256": "2e467056e43a9feaa540ba7ae8721097325d09aeb0a4dd8ed5b274c9887aa4a6"
+    },
+    {
+      "path": "examples/WiFi_TCP_Interim_Gate_RU/WiFi_TCP_Interim_Gate_RU.ino",
+      "bytes": 3086,
+      "sha256": "cc17c219956447ae45b0be57fa164a524682a79ba16a55a933ae85d8e33a011c"
+    },
+    {
+      "path": "src/flprogEthernet.h",
+      "bytes": 1437,
+      "sha256": "2f52497049cf05ed9aa085516de8ad50fe997ce7d8d1daa1aa6d6d9d288bb41e"
+    },
+    {
+      "path": "src/FLProgMqttBridgeTransport.h",
+      "bytes": 1557,
+      "sha256": "3bca72f815be342ba4d735e0ca963bbcd9aabdddee759e68ec1e1afc2ba30004"
+    },
+    {
+      "path": "src/flprogMqttUserBlocks.h",
+      "bytes": 4065,
+      "sha256": "457f02263d858b080a40631711e521e8d33296dcb38491a158239e788402c279"
+    },
+    {
+      "path": "src/flprogNetwork.cpp",
+      "bytes": 103441,
+      "sha256": "5952023abcd250b64686830430984eb9b587ce009d6f96999f42d2ed03003060"
+    },
+    {
+      "path": "docs/WORK_REPORT_RU_2026-09-26.md",
+      "bytes": 6714,
+      "sha256": "01aac4e089790e4c152d64a8762a3c435181852288dd0c9f4862616f98c311bd"
+    },
+    {
       "path": "user_blocks/NTP_TimeZones_v0_1/Professional/FLProg_NTP_LocalTime_Professional.ubi",
       "bytes": 324930,
       "sha256": "3e9bca9851c446c04ec266d49bf29504547b6d7d8e7d2822c6bf0cc20e6e634a"
-    },
-    {
-      "path": "user_blocks/NTP_TimeZones_v0_1/README_RU.md",
-      "bytes": 10467,
-      "sha256": "456c02c5219d74bf0cfce71a6037356b97ed6f291e9b164b089cac3e39a69614"
     }
   ]
 }

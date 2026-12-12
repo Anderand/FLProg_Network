@@ -2335,6 +2335,25 @@ void FLProgNetworkHttpServer::processWebSocket(
     FLProgNetworkTcpServerClient &client,
     ClientContext &ctx)
 {
+    // Bound an incomplete incoming frame while allowing ordinary idle WebSockets
+    // and bytes already buffered by the transport to keep running.
+    if (ctx.state == FLPROG_HTTP_SERVER_STATE_WEBSOCKET &&
+        ctx.websocket.phase == WS_STATE_CONNECTED &&
+        ctx.websocket.headerStep != 0 &&
+        _requestTimeoutMs != 0 &&
+        (uint32_t)(millis() - ctx.startedAt) >= _requestTimeoutMs &&
+        client.available() <= 0)
+    {
+        _timeoutCount++;
+        _events |= FLPROG_HTTP_SERVER_EVENT_TIMEOUT;
+        _error = FLPROG_HTTP_SERVER_ERROR_TIMEOUT;
+        ctx.error = FLPROG_HTTP_SERVER_ERROR_TIMEOUT;
+        client.stop();
+        notifyWebSocketDisconnect(clientId, ctx);
+        ctx.state = FLPROG_HTTP_SERVER_STATE_CLOSING;
+        return;
+    }
+
     if (ctx.responseOffset < ctx.responseLength)
     {
         if (_requestTimeoutMs != 0 &&
@@ -2403,6 +2422,8 @@ void FLProgNetworkHttpServer::processWebSocket(
         ++work;
         ctx.lastActivityAt = millis();
         if (!consumeWebSocketByte(clientId, client, ctx, (uint8_t)value)) break;
+        if (ctx.websocket.phase == WS_STATE_CONNECTED &&
+            ctx.websocket.headerStep != 0) ctx.startedAt = ctx.lastActivityAt;
         if (ctx.responseOffset < ctx.responseLength) break;
     }
     if (ctx.responseOffset < ctx.responseLength)

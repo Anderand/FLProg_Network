@@ -1,0 +1,6 @@
+MSVC compile: PASS
+stress passed: elapsedMs=180485 cycles=160 text=960 binary=80 http=561 errors=0
+nodeMemory startRss=51343360 endRss=65830912 sampledPeakRss=65826816 startHeap=9441168 endHeap=15069552
+connect=160 disconnect=160 text=960 binary=80 http=722
+PORT 51006
+METRICS connect=160 disconnect=160 text=960 binary=80 http=722 peakWorkingSet=3948544 peakPagefile=745472

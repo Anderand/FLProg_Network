@@ -3,6 +3,8 @@
 import shutil, subprocess, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+COMPILERS=[compiler for compiler in ('g++','clang++') if shutil.which(compiler)]
+if not COMPILERS: raise SystemExit('ERROR no host C++ compiler found; install g++ or clang++')
 with tempfile.TemporaryDirectory(prefix='flprog_rthw_') as d:
  p=Path(d)
  (p/'Arduino.h').write_text('#pragma once\n#include <stdint.h>\n')
@@ -56,8 +58,7 @@ int main(){
   std::cout<<"RTHW_SPI_PASS\n";
 }
 ''')
- for compiler in ('g++','clang++'):
-  if not shutil.which(compiler):continue
+ for compiler in COMPILERS:
   cmd=[compiler,'-std=c++11','-Wall','-Wextra','-Werror','-fno-rtti','-fno-exceptions','-I',str(p),'-I',str(ROOT/'src'),str(p/'test.cpp'),'-o',str(p/'test')]
   print('COMPILER',compiler,flush=True)
   subprocess.run(cmd,check=True)

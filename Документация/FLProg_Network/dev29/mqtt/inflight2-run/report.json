@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "seconds_requested": 12,
+  "event_log": "events.jsonl",
+  "fixture_log": "fixture.log",
+  "fixture_summary": "fixture_duration_ms=15000 connected=0 broker_publish_callbacks=724 live_delivery_drops=0"
+}

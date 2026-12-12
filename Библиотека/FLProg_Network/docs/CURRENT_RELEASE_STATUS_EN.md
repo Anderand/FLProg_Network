@@ -1,3 +1,17 @@
+# FLProg_Network 1.0.0-rc.6a.dev.29
+
+12 December 2026 · test build · API level 10006
+
+A client that stopped sending midway through a WebSocket frame could keep the only WebSocket slot occupied indefinitely. The server now releases the slot after the interval set by `setRequestTimeout()`. The default is 5 seconds from the last byte read. Zero disables the timeout. Buffered data takes priority over expiration. Outgoing traffic does not reset the receive timer.
+
+The application receives a single `DISCONNECT` event and `timeoutCount()` increases by one. A quiet connection can stay open between frames, including fragments of a message. The change applies after the WebSocket handshake.
+
+This version was tested on a Windows TCP loopback setup and compiled for ESP32-C3. The [Russian report](CURRENT_RELEASE_STATUS_RU.md) includes the results. The earlier hardware test with a phone used dev.28 R2.
+
+---
+
+# Historical results for dev.28 R2
+
 # FLProg_Network 1.0.0-rc.6a.dev.28
 
 12 December 2026 · API level 10006 · R2 examples and verification

@@ -1,4 +1,8 @@
-# dev.27 — 2026-12-12
+# Changelog
+
+## dev.29 — 12.12.2026
+
+An incomplete WebSocket frame times out when input stops. The server releases the slot, reports DISCONNECT, and counts the timeout. Quiet connections stay open between frames.
 
 ## dev.28 · R2 — 12.12.2026
 

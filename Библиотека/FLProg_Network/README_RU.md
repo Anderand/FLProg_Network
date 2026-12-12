@@ -1,8 +1,10 @@
-# FLProg_Network dev.28 · R2
+# FLProg_Network dev.29
+
+В этой тестовой версии сервер освобождает место для нового клиента, если приём кадра WebSocket прервался. Паузы между целыми кадрами разрешены.
 
 [Проверка с телефона](docs/PHONE_WEB_TEST_RU.md) для ESP32-C3 и ESP32-S3. Скетч поднимает точку доступа, браузер проверяет HTTP и повторное подключение WebSocket.
 
-[Установка и проверки dev.28](docs/CURRENT_RELEASE_STATUS_RU.md). WebSocket включается регистрацией маршрута на HTTP-порту. Подробности в [руководстве WebSocket](docs/WEBSOCKET_SERVER_RU.md) и [примере для браузера](examples/WebSocket_Echo/WebSocket_Echo.ino). Обычные страницы FLProg продолжают использовать HTTP.
+[Установка и проверки dev.29](docs/CURRENT_RELEASE_STATUS_RU.md). WebSocket включается регистрацией маршрута на HTTP-порту. Подробности в [руководстве WebSocket](docs/WEBSOCKET_SERVER_RU.md) и [примере для браузера](examples/WebSocket_Echo/WebSocket_Echo.ino). Обычные страницы FLProg продолжают использовать HTTP.
 
 dev.25 включает одновременную работу Wi-Fi-клиента и SoftAP на платах RP с модулем CYW43, а TCP/HTTP-сервер библиотеки может принимать запросы через оба интерфейса. Проверено на Raspberry Pi Pico W: подключение к STA и HTTP через точку доступа.
 

@@ -6,6 +6,8 @@ This is a class-contract test; it does not emulate ESP32 ETH or STM32Ethernet.
 import subprocess, tempfile, shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+COMPILERS=[compiler for compiler in ('g++','clang++') if shutil.which(compiler)]
+if not COMPILERS: raise SystemExit('ERROR no host C++ compiler found; install g++ or clang++')
 head=(ROOT/'src/flprogNetwork.h').read_text(encoding='utf-8')
 start='// Independent public RMII device for the FLProg generator.'
 end='// Safe typed NET NUM lookups:'
@@ -112,8 +114,7 @@ int main(){
 '''
 with tempfile.TemporaryDirectory(prefix='flprog_rmii_class_') as tmp:
  test=Path(tmp)/'test.cpp';test.write_text(src)
- for compiler in ('g++','clang++'):
-  if not shutil.which(compiler):continue
+ for compiler in COMPILERS:
   for flags in ([],['-fsanitize=address,undefined','-fno-omit-frame-pointer']):
    cmd=[compiler,'-std=c++11','-Wall','-Wextra','-Werror','-pedantic','-fno-rtti','-fno-exceptions',*flags,str(test),'-o',str(Path(tmp)/'test.out')]
    subprocess.run(cmd,check=True)

@@ -3,6 +3,8 @@
 import re, subprocess, shutil, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+COMPILERS=[compiler for compiler in ('g++','clang++') if shutil.which(compiler)]
+if not COMPILERS: raise SystemExit('ERROR no host C++ compiler found; install g++ or clang++')
 real=(ROOT/'src/flprogNetwork.h').read_text()
 anchor='// Safe typed NET NUM lookups:'
 assert real.count(anchor)==1, 'typed getter implementation missing'
@@ -122,8 +124,7 @@ int main(){
 }
 '''
  (p/'registry_test.cpp').write_text(src)
- for compiler in ('g++','clang++'):
-  if not shutil.which(compiler):continue
+ for compiler in COMPILERS:
   cmd=[compiler,'-std=c++11','-Wall','-Wextra','-Werror','-pedantic','-fno-rtti','-fno-exceptions','-I',str(ROOT/'src'),str(p/'registry_test.cpp'),str(ROOT/'src/device/flprogNetworkDeviceRegistry.cpp'),'-o',str(p/'a.out')]
   print('COMPILER',compiler,flush=True)
   subprocess.run(cmd,check=True)

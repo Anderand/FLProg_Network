@@ -10,6 +10,9 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
+compilers = [compiler for compiler in ('g++', 'clang++') if shutil.which(compiler)]
+if not compilers:
+    raise SystemExit('ERROR no host C++ compiler found; install g++ or clang++')
 header = root / 'src/service/flprogNetworkOtaWiznet.h'
 source = root / 'src/service/flprogNetworkOtaWiznet.cpp'
 text = header.read_text(encoding='utf-8')
@@ -29,9 +32,7 @@ with tempfile.TemporaryDirectory(prefix='flprog_ota_8266_') as d:
         'class IPAddress { public: IPAddress() {} };\n',
         encoding='utf-8',
     )
-    for compiler in ('g++', 'clang++'):
-        if not shutil.which(compiler):
-            continue
+    for compiler in compilers:
         cmd = [compiler, '-std=c++11', '-Wall', '-Wextra', '-Werror',
                '-Wno-unused-private-field', '-fno-rtti', '-fno-exceptions',
                '-DESP8266', '-I', str(mock), '-fsyntax-only', str(source)]

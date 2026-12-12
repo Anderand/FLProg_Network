@@ -1,0 +1,7 @@
+{
+  "result": "FAIL",
+  "profile": "compact",
+  "seconds_requested": 12,
+  "error": "stress had publish, client, missing, or unexpected-message errors",
+  "event_log": "events.jsonl"
+}

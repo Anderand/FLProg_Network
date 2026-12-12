@@ -1,0 +1,16 @@
+ESP32-S3 compile-only class size measurement
+Date 2026-12-12
+
+Compile database E:\FLP\_work\network_roadmap_dev29_20261212\matrix\s3\compile_commands.json
+Sketch command E:\FLP\_work\network_roadmap_dev29_20261212\matrix\s3\sketch\PhoneWebTest29.ino.cpp
+Compiler C:\FLProg_9.8.8_Windows_Portable_Classic\ideV8\portable\packages\esp32\tools\esp-x32\2601\bin\xtensa-esp32s3-elf-g++.exe
+Symbol size tool C:\FLProg_9.8.8_Windows_Portable_Classic\ideV8\portable\packages\esp32\tools\esp-x32\2601\bin\xtensa-esp32s3-elf-nm.exe
+
+profile,size_broker_bytes,size_http_bytes
+default,18464,264
+retained4_inflight2,11808,264
+retained4_inflight1,9152,264
+
+Measurement scope is sizeof(FLProgNetworkMqttBroker) and sizeof(FLProgNetworkHttpServer) in a standalone object compiled with the S3 sketch flags. This is not linked ELF size, runtime heap, total static RAM, or a measurement from the board.
+
+The script wrote the probe source and three object/dependency pairs in this directory only. Arduino CLI, matrix builds, and library sources were not modified.
