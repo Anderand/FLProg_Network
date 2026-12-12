@@ -465,19 +465,11 @@ void FLProgNetworkHttpServer::pool()
             return;
         }
 
-        // If the generated Wi-Fi interface is configured as a station as
-        // well as SoftAP, the configured station address is the primary Web
-        // endpoint.  Do not let SoftAP readiness start this one server first:
-        // otherwise it remains bound to AP and the STA IP never listens.
         const uint8_t legacyModeBeforeStart = _legacyNetwork->networkMode();
-        if (legacyModeBeforeStart == FLPROG_NETWORK_MODE_WIFI &&
-            _legacyNetwork->clientMode() &&
-            !_legacyNetwork->wifiIsReady())
-        {
-            return;
-        }
-
-        if (!_legacyNetwork->isReady())
+        const bool legacyWifiMode = legacyModeBeforeStart == FLPROG_NETWORK_MODE_WIFI;
+        const bool legacyStaReady = legacyWifiMode && _legacyNetwork->wifiIsReady();
+        const bool legacyApReady = legacyWifiMode && _legacyNetwork->accessPointIsReady();
+        if (legacyWifiMode ? (!legacyStaReady && !legacyApReady) : !_legacyNetwork->isReady())
         {
             return;
         }
@@ -490,13 +482,12 @@ void FLProgNetworkHttpServer::pool()
         // route-fixed TCP listener sharing the same HTTP parser context.
         uint8_t legacyRoute = FLPROG_NETWORK_ROUTE_DEFAULT;
         const uint8_t legacyMode = _legacyNetwork->networkMode();
-        const bool legacyWifiAp =
-            legacyMode == FLPROG_NETWORK_MODE_WIFI &&
-            _legacyNetwork->accessPointMode();
 
         if (legacyMode == FLPROG_NETWORK_MODE_WIFI)
         {
-            if (legacyWifiAp && !_legacyNetwork->clientMode())
+            // Prefer STA whenever it is usable; otherwise start on a ready AP.
+            // clientMode describes configuration, not current readiness.
+            if (!legacyStaReady && legacyApReady)
             {
                 legacyRoute = FLPROG_NETWORK_ROUTE_WIFI_AP;
             }

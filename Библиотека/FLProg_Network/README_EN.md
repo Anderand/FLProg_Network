@@ -1,4 +1,8 @@
-# FLProg_Network dev.17-pr28
+# FLProg_Network dev.25
+
+dev.25 enables concurrent Wi-Fi client and SoftAP operation on RP boards with a CYW43 module. The library TCP/HTTP server can accept requests through both interfaces. Tested on Raspberry Pi Pico W with STA connectivity and HTTP access through the access point.
+
+The experimental MQTT broker remains a separate prototype and is not connected to standard FLProg block generation. Its limits are documented in [MQTT_BROKER_SERVICE_DEV23_RU.md](docs/MQTT_BROKER_SERVICE_DEV23_RU.md).
 
 Release snapshot date: 2026-09-27.
 

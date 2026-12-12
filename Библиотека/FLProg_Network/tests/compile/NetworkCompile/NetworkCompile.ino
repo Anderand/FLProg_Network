@@ -1,5 +1,5 @@
 #include <flprogEthernet.h>
-static_assert(FLPROG_NETWORK_VERSION_DEV == 20, "Expected dev20");
+static_assert(FLPROG_NETWORK_VERSION_DEV == 23, "Expected dev23");
 FLProgWiznetInterface wired(5, 0);
 FLProgOnBoardWifiInterface wifi;
 #if defined(ESP32)

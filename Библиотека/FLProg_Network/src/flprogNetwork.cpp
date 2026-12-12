@@ -108,9 +108,9 @@ uint8_t FLProgNetworkInterface::prepareWiznetPool(){
     return 1;
 }
 
-// EXP-2A: real wired accessor definitions exist only when the wired backend
-// is compiled. Wi-Fi-only live code contains no wired references.
-#if FLPROG_NETWORK_COMPILE_WIRED
+// Real wired accessors are emitted when the wired backend exists. WIFI_ONLY
+// keeps inert stubs so the legacy public API does not pull in wired backends.
+#if FLPROG_NETWORK_COMPILE_WIRED || FLPROG_NETWORK_PROFILE_WIFI_ONLY
 FLProgWiznetHardware &FLProgNetworkInterface::wiznetRef()
 {
 #if FLPROG_NETWORK_PROFILE_WIFI_ONLY
@@ -2417,9 +2417,12 @@ void FLProgNetworkInterface::applyWifiRadioMode()
     if (_wifiRadioMode == desiredMode) return;
 
 #if FLPROG_NETWORK_HAS_ARDUINO_PICO_WIFI
-    // FLProg_Network does not expose AP/scan for the RP backend. Arduino-Pico's
-    // mode() returns void, so track the STA request once issued.
-    WiFi.mode(WIFI_STA);
+    // Arduino-Pico's mode() returns void. Its CYW43 implementation supports
+    // STA, AP, and AP+STA, so keep the requested radio mode in step with the
+    // shared interface lifecycle.
+    if (desiredMode == 3U) WiFi.mode(WIFI_AP_STA);
+    else if (desiredMode == 2U) WiFi.mode(WIFI_AP);
+    else WiFi.mode(WIFI_STA);
     const bool applied = true;
 #else
     bool applied = false;
@@ -2617,7 +2620,13 @@ void FLProgNetworkInterface::updateWifiExtended()
         _wifiScanStartRequest = false;
         _wifiScanStartCount++;
         _wifiScanStartedAt = millis();
+#if FLPROG_NETWORK_HAS_ARDUINO_PICO_WIFI
+        // Arduino-Pico exposes only scanNetworks(async); hidden-network
+        // selection is not part of that core's API.
+        const int16_t result = WiFi.scanNetworks(true);
+#else
         const int16_t result = WiFi.scanNetworks(true, _wifiScanShowHidden);
+#endif
 
         if (result >= 0)
         {
